@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../shared/services/api.service';
 import { AuthService } from '../../shared/services/auth.service';
 import { ToastService } from '../../shared/services/toast.service';
@@ -291,7 +292,7 @@ type Tab = 'overview'|'facilities'|'patients'|'ambulances'|'staff'|'users'|'docu
         </div>
         <div class="table-responsive">
           <table class="table table-hover mb-0">
-            <thead><tr><th>Document ID</th><th>Citizen ID</th><th>Name</th><th>Status</th><th>Uploaded</th><th>Decision</th></tr></thead>
+            <thead><tr><th>Document ID</th><th>Citizen ID</th><th>Name</th><th>Status</th><th>Uploaded</th><th>Action</th></tr></thead>
             <tbody>
               @for (d of documents(); track d.documentId) {
                 <tr>
@@ -300,14 +301,45 @@ type Tab = 'overview'|'facilities'|'patients'|'ambulances'|'staff'|'users'|'docu
                   <td class="fw-medium">{{d.citizenName}}</td>
                   <td><span class="badge" [ngClass]="d.verificationStatus==='VERIFIED'?'badge-active':d.verificationStatus==='REJECTED'?'badge-inactive':'badge-reported'">{{d.verificationStatus}}</span></td>
                   <td class="text-muted">{{d.uploadedDate || 'N/A'}}</td>
-                  <td class="d-flex gap-1">
-                    <button class="btn btn-xs btn-outline-success" (click)="verifyDocument(d.documentId, 'VERIFIED')">Approve</button>
-                    <button class="btn btn-xs btn-outline-danger" (click)="verifyDocument(d.documentId, 'REJECTED')">Reject</button>
+                  <td>
+                    <button class="btn btn-xs btn-outline-primary" (click)="openDocModal(d)"><i class="bi bi-eye me-1"></i>View</button>
                   </td>
                 </tr>
               }
             </tbody>
           </table>
+        </div>
+      </div>
+    }
+
+    <!-- Document View Modal -->
+    @if (showDocModal()) {
+      <div class="modal-backdrop-custom" (click)="showDocModal.set(false)">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          <div class="modal-card-header">
+            <span><i class="bi bi-file-earmark-text me-2"></i>Document #{{docTarget()?.documentId}} — {{docTarget()?.citizenName}}</span>
+            <button class="icon-btn" (click)="showDocModal.set(false)"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="modal-card-body">
+            <div class="mb-3 p-2 rounded" style="background:var(--cc-bg);font-size:13px">
+              <div><span class="text-muted">Citizen ID:</span> {{docTarget()?.citizenId}}</div>
+              <div><span class="text-muted">Uploaded:</span> {{docTarget()?.uploadedDate || 'N/A'}}</div>
+              <div><span class="text-muted">Status:</span>
+                <span class="badge ms-1" [ngClass]="docTarget()?.verificationStatus==='VERIFIED'?'badge-active':docTarget()?.verificationStatus==='REJECTED'?'badge-inactive':'badge-reported'">{{docTarget()?.verificationStatus}}</span>
+              </div>
+            </div>
+            <button class="btn btn-outline-secondary w-100 mb-3" (click)="viewDocument()"><i class="bi bi-eye me-1"></i>View Document</button>
+            @if (docTarget()?.verificationStatus === 'PENDING') {
+              <div class="d-flex gap-2">
+                <button class="btn btn-success flex-fill" (click)="verifyDocumentFromModal('VERIFIED')" [disabled]="submitting()">
+                  @if(submitting()){<span class="spinner-border spinner-border-sm me-1"></span>}<i class="bi bi-check-lg me-1"></i>Approve
+                </button>
+                <button class="btn btn-danger flex-fill" (click)="verifyDocumentFromModal('REJECTED')" [disabled]="submitting()">
+                  <i class="bi bi-x-lg me-1"></i>Reject
+                </button>
+              </div>
+            }
+          </div>
         </div>
       </div>
     }
@@ -324,7 +356,7 @@ type Tab = 'overview'|'facilities'|'patients'|'ambulances'|'staff'|'users'|'docu
                 <option value="">Select type...</option>
                 <option value="HOSPITAL">Hospital</option>
                 <option value="CLINIC">Clinic</option>
-                <option value="TRAUMA_CENTER">Trauma Center</option>
+                
               </select>
             </div>
             <div class="mb-2"><input class="form-control" [(ngModel)]="fForm.location" placeholder="Location / Address"></div>
@@ -348,7 +380,7 @@ type Tab = 'overview'|'facilities'|'patients'|'ambulances'|'staff'|'users'|'docu
           <div class="modal-card-body">
             <div class="mb-2"><input class="form-control" [(ngModel)]="staffForm.name" placeholder="Full name"></div>
             <div class="mb-2"><input class="form-control" type="email" [(ngModel)]="staffForm.email" placeholder="Email"></div>
-            <div class="mb-2"><input class="form-control" type="password" [(ngModel)]="staffForm.password" placeholder="Password"></div>
+            <div class="mb-2"><input class="form-control" type="password" autocomplete="new-password" [(ngModel)]="staffForm.password" placeholder="Password"></div>
             <div class="mb-2"><input class="form-control" [(ngModel)]="staffForm.phone" placeholder="Phone"></div>
             <div class="mb-2">
               <select class="form-select" [(ngModel)]="staffForm.role">
@@ -435,12 +467,17 @@ type Tab = 'overview'|'facilities'|'patients'|'ambulances'|'staff'|'users'|'docu
     .modal-card-header { padding:1rem 1.25rem; border-bottom:1px solid var(--cc-border); display:flex; align-items:center; justify-content:space-between; font-weight:600; }
     .modal-card-body { padding:1.25rem; }
     .icon-btn { background:none; border:none; cursor:pointer; padding:.25rem; color:var(--cc-text-muted); }
+    .quick-links { display:flex; flex-wrap:wrap; gap:.75rem; }
+    .quick-link-btn { display:flex; align-items:center; gap:.5rem; padding:.5rem 1rem; border-radius:8px; background:var(--cc-primary-light); color:var(--cc-primary); font-size:13px; font-weight:500; cursor:pointer; text-decoration:none; transition:all .15s; }
+    .quick-link-btn:hover { background:var(--cc-primary); color:#fff; }
+    .quick-link-btn i { font-size:1rem; }
   `]
 })
 export class AdminComponent implements OnInit {
   private authSvc  = inject(AuthService);
   private api   = inject(ApiService);
   private toast = inject(ToastService);
+  private route = inject(ActivatedRoute);
 
   tabs = [
     { key:'overview' as Tab,    label:'Overview',    icon:'bi-grid-3x3-gap' },
@@ -468,7 +505,9 @@ export class AdminComponent implements OnInit {
   showAdmitModal= signal(false);
   showAmbModal  = signal(false);
   showStaffModal= signal(false);
+  showDocModal  = signal(false);
   admitTarget   = signal<Emergency | null>(null);
+  docTarget     = signal<(CitizenDocument & { citizenId: number; citizenName: string }) | null>(null);
 
   fForm     = { name:'', type:'', location:'', capacity: 0, status:'ACTIVE' };
   aForm     = { citizenId: 0, emergencyId: 0, ward: '', notes: '' };
@@ -487,7 +526,12 @@ export class AdminComponent implements OnInit {
     return this.citizens().find(c => c.citizenId === citizenId)?.name || `Citizen ${citizenId}`;
   }
 
-  ngOnInit() { this.loadAll(); }
+  ngOnInit() {
+    this.route.queryParams.subscribe(p => {
+      if (p['tab']) this.activeTab.set(p['tab'] as Tab);
+    });
+    this.loadAll();
+  }
 
   loadAll() {
     this.api.getAllFacilities().subscribe(r         => { if (r.success) this.facilities.set(r.data); });
@@ -576,6 +620,11 @@ export class AdminComponent implements OnInit {
   }
 
   dischargePatient(id: number) {
+    const patient = this.patients().find(p => p.patientId === id);
+    const msg = patient?.status === 'UNDER_OBSERVATION'
+      ? 'This patient is currently under observation and may not be stable. Are you sure you want to discharge?'
+      : 'Are you sure you want to discharge this patient?';
+    if (!confirm(msg)) return;
     this.api.updatePatientStatus(id, 'DISCHARGED').subscribe(r => {
       if (r.success) { this.toast.success('Patient discharged.'); this.loadAll(); }
     });
@@ -584,6 +633,45 @@ export class AdminComponent implements OnInit {
   verifyDocument(id: number, status: 'VERIFIED'|'REJECTED') {
     this.api.verifyCitizenDocument(id, status).subscribe(r => {
       if (r.success) { this.toast.success(`Document ${status.toLowerCase()}.`); this.loadAll(); }
+    });
+  }
+
+  openDocModal(d: CitizenDocument & { citizenId: number; citizenName: string }) {
+    this.docTarget.set(d);
+    this.showDocModal.set(true);
+  }
+
+  viewDocument() {
+    const d = this.docTarget();
+    if (!d) return;
+    this.api.viewCitizenDocument(d.citizenId, d.documentId).subscribe({
+      next: (res: any) => {
+        const docs = res.data || res;
+        const doc = Array.isArray(docs) ? docs.find((x: any) => x.documentId === d.documentId) : docs;
+        if (!doc?.documentData) { this.toast.error('No document data found.'); return; }
+        const byteChars = atob(doc.documentData);
+        const byteArr = new Uint8Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
+        // Detect MIME type from magic bytes
+        let mime = 'application/octet-stream';
+        if (byteArr[0] === 0xFF && byteArr[1] === 0xD8) mime = 'image/jpeg';
+        else if (byteArr[0] === 0x89 && byteArr[1] === 0x50) mime = 'image/png';
+        else if (byteArr[0] === 0x25 && byteArr[1] === 0x50) mime = 'application/pdf';
+        const blob = new Blob([byteArr], { type: mime });
+        const url = URL.createObjectURL(blob);
+        window.open(url);
+      },
+      error: () => this.toast.error('Failed to load document.')
+    });
+  }
+
+  verifyDocumentFromModal(status: 'VERIFIED'|'REJECTED') {
+    const d = this.docTarget();
+    if (!d) return;
+    this.submitting.set(true);
+    this.api.verifyCitizenDocument(d.documentId, status).subscribe(r => {
+      this.submitting.set(false);
+      if (r.success) { this.toast.success(`Document ${status.toLowerCase()}.`); this.showDocModal.set(false); this.loadAll(); }
     });
   }
 

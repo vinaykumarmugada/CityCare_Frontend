@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../shared/services/api.service';
 import { AuthService } from '../../shared/services/auth.service';
 import { ToastService } from '../../shared/services/toast.service';
@@ -9,7 +10,7 @@ import { CitizenProfile, Patient, Treatment } from '../../shared/models/models';
 @Component({
   selector: 'app-doctor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
   <div class="fade-in-up">
     <div class="page-header">
@@ -44,7 +45,7 @@ import { CitizenProfile, Patient, Treatment } from '../../shared/models/models';
       </div>
     </div>
 
-    <div class="row g-3">
+    <div class="row g-3 mb-4">
       <!-- Patients list -->
       <div class="col-lg-7">
         <div class="section-card">
@@ -96,11 +97,16 @@ import { CitizenProfile, Patient, Treatment } from '../../shared/models/models';
               <div class="detail-row"><span>Ward</span><span>{{selectedPatient()!.ward || '—'}}</span></div>
               <div class="detail-row"><span>Notes</span><span style="font-size:12px">{{selectedPatient()!.notes || '—'}}</span></div>
               <div class="detail-row"><span>Admitted</span><span>{{selectedPatient()!.admissionDate || selectedPatient()!.createdAt | date:'MMM d, y'}}</span></div>
+              @if (selectedPatient()!.status === 'DISCHARGED') {
+                <div class="detail-row"><span>Discharged</span><span>{{selectedPatient()!.dischargeDate || selectedPatient()!.updatedAt | date:'MMM d, y'}}</span></div>
+              }
             </div>
+            @if (selectedPatient()!.status !== 'DISCHARGED') {
             <div class="mt-3 d-flex gap-2 flex-wrap">
               <button class="btn btn-sm btn-outline-secondary" (click)="updateStatus(selectedPatient()!.patientId, 'UNDER_OBSERVATION')">Observation</button>
               <button class="btn btn-sm btn-success" (click)="updateStatus(selectedPatient()!.patientId, 'STABLE')">Stable</button>
             </div>
+            }
           </div>
 
           <!-- Patient treatments -->
@@ -124,6 +130,7 @@ import { CitizenProfile, Patient, Treatment } from '../../shared/models/models';
           }
 
           <!-- Add Treatment -->
+          @if (selectedPatient()!.status !== 'DISCHARGED') {
           <div class="section-card">
             <div class="section-card-title"><i class="bi bi-plus-circle me-2 text-success"></i>Add Treatment</div>
             <input class="form-control mb-2" [(ngModel)]="tForm.description" placeholder="Description">
@@ -134,6 +141,7 @@ import { CitizenProfile, Patient, Treatment } from '../../shared/models/models';
               Add Treatment
             </button>
           </div>
+          }
         } @else {
           <div class="section-card text-center py-4">
             <i class="bi bi-person-badge fs-2 text-muted"></i>
@@ -153,6 +161,10 @@ import { CitizenProfile, Patient, Treatment } from '../../shared/models/models';
     .treatment-row:last-child { border-bottom:none; }
     .btn-xs { font-size:11px;padding:.2rem .55rem; }
     .icon-btn { background:none;border:none;cursor:pointer;padding:.25rem;color:var(--cc-text-muted); }
+    .quick-links { display:flex; flex-wrap:wrap; gap:.75rem; }
+    .quick-link-btn { display:flex; align-items:center; gap:.5rem; padding:.5rem 1rem; border-radius:8px; background:var(--cc-primary-light); color:var(--cc-primary); font-size:13px; font-weight:500; cursor:pointer; text-decoration:none; transition:all .15s; }
+    .quick-link-btn:hover { background:var(--cc-primary); color:#fff; }
+    .quick-link-btn i { font-size:1rem; }
   `]
 })
 export class DoctorComponent implements OnInit {

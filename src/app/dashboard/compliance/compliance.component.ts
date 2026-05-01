@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../shared/services/api.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { ComplianceRecord, Audit, AuditLog } from '../../shared/models/models';
@@ -8,7 +9,7 @@ import { ComplianceRecord, Audit, AuditLog } from '../../shared/models/models';
 @Component({
   selector: 'app-compliance',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
   <div class="fade-in-up">
     <div class="page-header"><h2>Compliance Center</h2><p>Manage records and audits</p></div>
@@ -200,11 +201,16 @@ import { ComplianceRecord, Audit, AuditLog } from '../../shared/models/models';
     .modal-card-header { padding:1rem 1.25rem; border-bottom:1px solid var(--cc-border); display:flex; align-items:center; justify-content:space-between; font-weight:600; }
     .modal-card-body { padding:1.25rem; }
     .icon-btn { background:none; border:none; cursor:pointer; padding:.25rem; color:var(--cc-text-muted); }
+    .quick-links { display:flex; flex-wrap:wrap; gap:.75rem; }
+    .quick-link-btn { display:flex; align-items:center; gap:.5rem; padding:.5rem 1rem; border-radius:8px; background:var(--cc-primary-light); color:var(--cc-primary); font-size:13px; font-weight:500; cursor:pointer; text-decoration:none; transition:all .15s; }
+    .quick-link-btn:hover { background:var(--cc-primary); color:#fff; }
+    .quick-link-btn i { font-size:1rem; }
   `]
 })
 export class ComplianceComponent implements OnInit {
   private api   = inject(ApiService);
   private toast = inject(ToastService);
+  private route = inject(ActivatedRoute);
 
   tab            = signal<'records'|'audits'|'logs'>('records');
   records        = signal<ComplianceRecord[]>([]);
@@ -220,7 +226,12 @@ export class ComplianceComponent implements OnInit {
   rForm     = { entityId: 0, type: '', result: '', date: '', notes: '' };
   auditForm = { scope: '', date: '', findings: '' };
 
-  ngOnInit() { this.loadAll(); }
+  ngOnInit() {
+    this.route.queryParams.subscribe(p => {
+      if (p['tab']) this.tab.set(p['tab'] as 'records'|'audits'|'logs');
+    });
+    this.loadAll();
+  }
 
   loadAll() {
     this.loading.set(true);

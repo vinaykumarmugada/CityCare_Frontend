@@ -35,6 +35,9 @@ export class ApiService {
   verifyCitizenDocument(documentId: number, status: 'VERIFIED'|'REJECTED'): Observable<ApiResponse<CitizenDocument>> {
     return this.http.patch<ApiResponse<CitizenDocument>>(`${this.base}/api/citizens/documents/${documentId}/verify?status=${status}`, {});
   }
+  viewCitizenDocument(citizenId: number, docId: number): Observable<any> {
+    return this.http.get<any>(`${this.base}/api/citizens/${citizenId}/documents`);
+  }
 
   // ── Staff (/staff/*) ───────────────────────────────────────────────────────
   getAllStaff(): Observable<ApiResponse<Staff[]>> {

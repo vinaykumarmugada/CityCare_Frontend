@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../shared/services/api.service';
 import { AuthService } from '../../shared/services/auth.service';
 import { ToastService } from '../../shared/services/toast.service';
@@ -9,7 +10,7 @@ import { CitizenDocument, Emergency, Notification } from '../../shared/models/mo
 @Component({
   selector: 'app-citizen',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
   <div class="fade-in-up">
 
@@ -85,7 +86,7 @@ import { CitizenDocument, Emergency, Notification } from '../../shared/models/mo
             <span class="badge" [ngClass]="isVerified() ? 'badge-active' : 'badge-reported'">{{isVerified() ? 'VERIFIED' : 'NOT VERIFIED'}}</span>
           </div>
           <div class="d-flex gap-2 flex-wrap mb-3">
-            <input class="form-control" style="max-width:360px" type="file" (change)="onDocumentSelected($event)">
+            <input class="form-control" style="max-width:360px" type="file" accept=".jpg,.jpeg,.png,.pdf" (change)="onDocumentSelected($event)">
             <button class="btn btn-primary" (click)="uploadDocument()" [disabled]="!selectedDocument || uploadingDocument()">
               @if (uploadingDocument()) { <span class="spinner-border spinner-border-sm me-1"></span> }
               Upload Document
@@ -249,12 +250,17 @@ import { CitizenDocument, Emergency, Notification } from '../../shared/models/mo
     .modal-card-header { padding:1rem 1.25rem; border-bottom:1px solid var(--cc-border); display:flex; align-items:center; justify-content:space-between; font-weight:600; }
     .modal-card-body { padding:1.25rem; }
     .icon-btn { background:none; border:none; cursor:pointer; padding:.25rem; border-radius:6px; color:var(--cc-text-muted); }
+    .quick-links { display:flex; flex-wrap:wrap; gap:.75rem; }
+    .quick-link-btn { display:flex; align-items:center; gap:.5rem; padding:.5rem 1rem; border-radius:8px; background:var(--cc-primary-light); color:var(--cc-primary); font-size:13px; font-weight:500; cursor:pointer; text-decoration:none; border:1px solid transparent; transition:all .15s; }
+    .quick-link-btn:hover { background:var(--cc-primary); color:#fff; }
+    .quick-link-btn i { font-size:1rem; }
   `]
 })
 export class CitizenComponent implements OnInit {
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private toast = inject(ToastService);
+  private route = inject(ActivatedRoute);
 
   user = this.auth.getUser();
   emergencies = signal<Emergency[]>([]);
@@ -271,16 +277,18 @@ export class CitizenComponent implements OnInit {
 
   activeEmergencies = computed(() => this.emergencies().filter(e => e.status === 'REPORTED' || e.status === 'DISPATCHED'));
   historyEmergencies = computed(() => this.emergencies().filter(e => e.status === 'ADMITTED' || e.status === 'CLOSED'));
-
   displayedEmergencies = computed(() => this.activeTab() === 'active' ? this.activeEmergencies() : this.historyEmergencies());
 
-  get activeCount() {
-    return this.activeEmergencies().length;
-  }
+  get activeCount() { return this.activeEmergencies().length; }
 
   isVerified = computed(() => this.documents().some(d => d.verificationStatus === 'VERIFIED'));
 
-  ngOnInit() { this.loadEmergencies(); this.loadNotifications(); this.loadDocuments(); }
+  ngOnInit() {
+    this.route.queryParams.subscribe(p => {
+      if (p['tab'] === 'history') this.activeTab.set('history');
+    });
+    this.loadEmergencies(); this.loadNotifications(); this.loadDocuments();
+  }
 
   loadEmergencies() {
     this.loading.set(true);
@@ -307,7 +315,23 @@ export class CitizenComponent implements OnInit {
 
   onDocumentSelected(event: Event) {
     const input = event.target as HTMLInputElement;
-    this.selectedDocument = input.files?.[0] || null;
+    const file = input.files?.[0] || null;
+    if (!file) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+    const maxSizeMB = 5;
+    if (!allowedTypes.includes(file.type)) {
+      this.toast.error('Invalid file type. Only JPG, PNG, and PDF are allowed.');
+      input.value = '';
+      this.selectedDocument = null;
+      return;
+    }
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      this.toast.error(`File too large. Maximum allowed size is ${maxSizeMB}MB.`);
+      input.value = '';
+      this.selectedDocument = null;
+      return;
+    }
+    this.selectedDocument = file;
   }
 
   uploadDocument() {

@@ -6,7 +6,7 @@ import { ApiService } from '../shared/services/api.service';
 import { Notification } from '../shared/models/models';
 // import { BotModule } from '../bot/bot.module';, BotModule
 
-interface NavItem { label: string; icon: string; route: string; roles: string[]; }
+interface NavItem { label: string; icon: string; route: string; roles: string[]; queryParams?: Record<string, string>; }
 
 @Component({
   selector: 'app-dashboard-shell',
@@ -40,12 +40,13 @@ interface NavItem { label: string; icon: string; route: string; roles: string[];
       <!-- Nav items -->
       <nav class="sidebar-nav">
         @for (item of visibleNav; track item.route) {
-          <a class="nav-item" [routerLink]="item.route"
+          <a class="nav-item" [routerLink]="item.route" [queryParams]="item.queryParams || {}"
              routerLinkActive="active" [title]="item.label">
             <i class="bi" [class]="item.icon"></i>
             <span class="nav-label">{{item.label}}</span>
           </a>
         }
+
       </nav>
 
       <div class="sidebar-footer">
@@ -102,7 +103,7 @@ interface NavItem { label: string; icon: string; route: string; roles: string[];
             }
           </div>
 
-          <div class="topbar-avatar">{{userInitial}}</div>
+          <div class="topbar-avatar" routerLink="/dashboard/profile" title="My Profile" style="cursor:pointer">{{userInitial}}</div>
         </div>
       </header>
 
@@ -183,7 +184,8 @@ interface NavItem { label: string; icon: string; route: string; roles: string[];
     .topbar-menu-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--cc-text-muted); }
     .topbar-title { font-family: 'Sora',sans-serif; font-weight: 600; font-size: 16px; flex: 1; }
     .topbar-right { display: flex; align-items: center; gap: .75rem; margin-left: auto; }
-    .topbar-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--cc-primary); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .topbar-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--cc-primary); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .15s; }
+    .topbar-avatar:hover { opacity: .85; }
     .icon-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--cc-text-muted); padding: .3rem; border-radius: 8px; transition: all .15s; position: relative; }
     .icon-btn:hover { background: var(--cc-bg); color: var(--cc-text); }
     .notif-dot { position: absolute; top: 0; right: 0; background: var(--cc-danger); color: #fff; font-size: 9px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 99px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
@@ -212,6 +214,13 @@ interface NavItem { label: string; icon: string; route: string; roles: string[];
     .notif-cat-compliance{ background: #ede9fe; color: #6d28d9; }
 
     .page-content { flex: 1; overflow-y: auto; padding: 1.5rem; }
+
+    /* ── Sidebar quick links ── */
+    .nav-section-label { padding: .5rem .75rem .2rem; }
+    .nav-section-label span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.3); }
+    .nav-item-ql { font-size: 12.5px; color: rgba(255,255,255,.5); }
+    .nav-item-ql i { font-size: 1rem; }
+    .sidebar.collapsed .nav-section-label { display: none; }
   `]
 })
 export class DashboardShellComponent implements OnInit, OnDestroy {
@@ -230,10 +239,21 @@ export class DashboardShellComponent implements OnInit, OnDestroy {
 
   private allNav: NavItem[] = [
     { label:'My Dashboard',   icon:'bi-house-door',       route:'/dashboard/citizen',    roles:['CITIZEN'] },
+    { label:'My Documents',   icon:'bi-file-earmark-check', route:'/dashboard/citizen',  roles:['CITIZEN'] },
+    { label:'Emergency History', icon:'bi-clock-history', route:'/dashboard/citizen',    roles:['CITIZEN'], queryParams: { tab: 'history' } },
     { label:'Dashboard',      icon:'bi-house-door',       route:'/dashboard/doctor',     roles:['DOCTOR','NURSE'] },
+    { label:'All Patients',   icon:'bi-people',           route:'/dashboard/doctor',     roles:['DOCTOR','NURSE'] },
+    { label:'My Treatments',  icon:'bi-clipboard2-pulse', route:'/dashboard/doctor',     roles:['DOCTOR','NURSE'] },
     { label:'Dispatch Board', icon:'bi-truck-front',      route:'/dashboard/dispatcher', roles:['DISPATCHER'] },
+    { label:'Pending Emergencies', icon:'bi-exclamation-circle', route:'/dashboard/dispatcher', roles:['DISPATCHER'] },
+    { label:'Available Ambulances', icon:'bi-truck',      route:'/dashboard/dispatcher', roles:['DISPATCHER'] },
     { label:'Admin Panel',    icon:'bi-speedometer2',     route:'/dashboard/admin',      roles:['ADMIN'] },
+    { label:'Facilities',     icon:'bi-building',         route:'/dashboard/admin',      roles:['ADMIN'], queryParams: { tab: 'facilities' } },
+    { label:'Staff',          icon:'bi-person-badge',     route:'/dashboard/admin',      roles:['ADMIN'], queryParams: { tab: 'staff' } },
+    { label:'Documents',      icon:'bi-file-earmark-check', route:'/dashboard/admin',    roles:['ADMIN'], queryParams: { tab: 'documents' } },
     { label:'Compliance',     icon:'bi-clipboard2-check', route:'/dashboard/compliance', roles:['COMPLIANCE_OFFICER','CITY_HEALTH_OFFICER'] },
+    { label:'Records',        icon:'bi-file-earmark-text', route:'/dashboard/compliance', roles:['COMPLIANCE_OFFICER','CITY_HEALTH_OFFICER'], queryParams: { tab: 'records' } },
+    { label:'Audits',         icon:'bi-clipboard2-check', route:'/dashboard/compliance', roles:['COMPLIANCE_OFFICER','CITY_HEALTH_OFFICER'], queryParams: { tab: 'audits' } },
     { label:'My Profile',     icon:'bi-person-badge',     route:'/dashboard/profile',    roles:['CITIZEN','DOCTOR','NURSE','DISPATCHER','ADMIN','COMPLIANCE_OFFICER','CITY_HEALTH_OFFICER'] }
   ];
 

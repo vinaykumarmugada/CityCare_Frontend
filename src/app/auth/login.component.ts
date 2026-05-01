@@ -18,9 +18,9 @@ import { ToastService } from '../shared/services/toast.service';
         <h1 class="brand-title">CityCare</h1>
         <p class="brand-sub">Urban Healthcare &amp;<br>Emergency Medical Response</p>
         <div class="brand-badges mt-4">
-          <span class="brand-badge"><i class="bi bi-shield-check"></i> Secure</span>
-          <span class="brand-badge"><i class="bi bi-lightning-fill"></i> Real-time</span>
-          <span class="brand-badge"><i class="bi bi-robot"></i> AI-powered</span>
+          <span class="brand-badge"><i class="bi bi-shield-check"></i>Secure</span>
+          <span class="brand-badge"><i class="bi bi-lightning-fill"></i>Real-time</span>
+          <span class="brand-badge"><i class="bi bi-robot"></i>24/7 Care</span>
         </div>
       </div>
     </div>
@@ -119,6 +119,22 @@ import { ToastService } from '../shared/services/toast.service';
                 </button>
               </div>
             </div>
+            <div class="mb-4">
+              <label class="form-label fw-medium">Confirm Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-lock-fill text-muted"></i></span>
+                <input [type]="showPass ? 'text' : 'password'"
+                       class="form-control border-start-0 border-end-0"
+                       [(ngModel)]="confirmPassword" name="confirmPassword"
+                       placeholder="••••••••" required autocomplete="new-password">
+                <button type="button" class="input-group-text bg-white" (click)="showPass=!showPass">
+                  <i class="bi" [class.bi-eye-slash]="showPass" [class.bi-eye]="!showPass"></i>
+                </button>
+              </div>
+              @if (confirmPassword && reg.password !== confirmPassword) {
+                <div class="text-danger mt-1" style="font-size:12px"><i class="bi bi-exclamation-circle me-1"></i>Passwords do not match</div>
+              }
+            </div>
             <button type="submit" class="btn btn-primary w-100 py-2 login-btn" [disabled]="loading">
               @if (loading) { <span class="spinner-border spinner-border-sm me-2"></span> Creating account... }
               @else { Create account }
@@ -183,6 +199,7 @@ export class LoginComponent {
   showPass = false;
 
   reg = { name: '', email: '', password: '', phone: '' };
+  confirmPassword = '';
 
   onLogin() {
     if (!this.email || !this.password) { this.error = 'Please enter email and password.'; return; }
@@ -204,6 +221,9 @@ export class LoginComponent {
     if (!this.reg.name || !this.reg.email || !this.reg.password || !this.reg.phone) {
       this.error = 'Please fill in all required fields.'; return;
     }
+    if (this.reg.password !== this.confirmPassword) {
+      this.error = 'Passwords do not match.'; return;
+    }
     this.loading = true; this.error = '';
     this.auth.register({ name: this.reg.name, email: this.reg.email, password: this.reg.password, phone: this.reg.phone }).subscribe({
       next: res => {
@@ -213,6 +233,7 @@ export class LoginComponent {
           this.tab = 'login';
           this.email = this.reg.email;
           this.reg = { name: '', email: '', password: '', phone: '' };
+          this.confirmPassword = '';
         } else {
           this.error = res.message || 'Registration failed.';
         }
