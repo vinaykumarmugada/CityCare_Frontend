@@ -1,0 +1,142 @@
+<div class="login-bg d-flex align-items-center justify-content-center min-vh-100">
+
+  <!-- Left branding panel -->
+  <div class="login-brand d-none d-lg-flex">
+    <div>
+      <div class="brand-logo mb-4"><i class="bi bi-hospital-fill"></i></div>
+      <h1 class="brand-title">CityCare</h1>
+      <p class="brand-sub">Urban Healthcare &amp;<br>Emergency Medical Response</p>
+      <div class="brand-badges mt-4">
+        <span class="brand-badge"><i class="bi bi-shield-check"></i>Secure</span>
+        <span class="brand-badge"><i class="bi bi-lightning-fill"></i>Real-time</span>
+        <span class="brand-badge"><i class="bi bi-robot"></i>24/7 Care</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card -->
+  <div class="login-card-wrap">
+    <div class="login-card">
+
+      <div class="d-flex d-lg-none align-items-center gap-2 mb-4">
+        <span class="mobile-logo-icon"><i class="bi bi-hospital-fill"></i></span>
+        <span class="mobile-logo-text">CityCare</span>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="tab==='login'" (click)="tab='login'; error=''">Sign In</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="tab==='register'" (click)="tab='register'; error=''">Register</button>
+        </li>
+      </ul>
+
+      <!-- LOGIN FORM -->
+      @if (tab === 'login') {
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+          <div class="mb-3">
+            <label class="form-label fw-medium">Email address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-envelope text-muted"></i></span>
+              <input type="email" class="form-control border-start-0"
+                     formControlName="email"
+                     placeholder="you@citycare.com" autocomplete="username">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-medium">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-lock text-muted"></i></span>
+              <input [type]="showPass ? 'text' : 'password'"
+                     class="form-control border-start-0 border-end-0"
+                     formControlName="password"
+                     placeholder="••••••••" autocomplete="current-password">
+              <button type="button" class="input-group-text bg-white" (click)="showPass=!showPass">
+                <i class="bi" [class.bi-eye-slash]="showPass" [class.bi-eye]="!showPass"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 login-btn" [disabled]="loading || loginForm.invalid">
+            @if (loading) { <span class="spinner-border spinner-border-sm me-2"></span> Signing in... }
+            @else { Sign in }
+          </button>
+        </form>
+      }
+
+      <!-- REGISTER FORM -->
+      @if (tab === 'register') {
+        <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+          <div class="mb-3">
+            <label class="form-label fw-medium">Full Name</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-person text-muted"></i></span>
+              <input type="text" class="form-control border-start-0"
+                     formControlName="name"
+                     placeholder="John Doe">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-medium">Email address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-envelope text-muted"></i></span>
+              <input type="email" class="form-control border-start-0"
+                     formControlName="email"
+                     placeholder="you@citycare.com">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-medium">Phone</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-telephone text-muted"></i></span>
+              <input type="tel" class="form-control border-start-0"
+                     formControlName="phone"
+                     placeholder="9876543210">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-medium">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-lock text-muted"></i></span>
+              <input [type]="showPass ? 'text' : 'password'"
+                     class="form-control border-start-0 border-end-0"
+                     formControlName="password"
+                     placeholder="••••••••" autocomplete="new-password">
+              <button type="button" class="input-group-text bg-white" (click)="showPass=!showPass">
+                <i class="bi" [class.bi-eye-slash]="showPass" [class.bi-eye]="!showPass"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-medium">Confirm Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-lock-fill text-muted"></i></span>
+              <input [type]="showPass ? 'text' : 'password'"
+                     class="form-control border-start-0 border-end-0"
+                     formControlName="confirmPassword"
+                     placeholder="••••••••" autocomplete="new-password">
+              <button type="button" class="input-group-text bg-white" (click)="showPass=!showPass">
+                <i class="bi" [class.bi-eye-slash]="showPass" [class.bi-eye]="!showPass"></i>
+              </button>
+            </div>
+            @if (registerForm.get('confirmPassword')?.value && registerForm.get('password')?.value !== registerForm.get('confirmPassword')?.value) {
+              <div class="text-danger mt-1" style="font-size:12px"><i class="bi bi-exclamation-circle me-1"></i>Passwords do not match</div>
+            }
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 login-btn" [disabled]="loading || registerForm.invalid">
+            @if (loading) { <span class="spinner-border spinner-border-sm me-2"></span> Creating account... }
+            @else { Create account }
+          </button>
+        </form>
+      }
+
+      @if (error) {
+        <div class="alert alert-danger mt-3 mb-0 py-2 fade-in-up">
+          <i class="bi bi-exclamation-triangle me-1"></i> {{error}}
+        </div>
+      }
+
+    </div>
+  </div>
+</div>

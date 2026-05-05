@@ -1,0 +1,103 @@
+<div class="shell-wrap" [class.sidebar-collapsed]="collapsed()" [ngClass]="themeClass">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────────────── -->
+  <aside class="sidebar" [class.collapsed]="collapsed()">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="bi bi-hospital-fill"></i>
+        <span class="sidebar-logo-text">CityCare</span>
+      </div>
+      <button class="sidebar-toggle" (click)="collapsed.set(!collapsed())">
+        <i class="bi" [class]="collapsed() ? 'bi-layout-sidebar' : 'bi-layout-sidebar-reverse'"></i>
+      </button>
+    </div>
+
+    <!-- User pill -->
+    <div class="sidebar-user" [routerLink]="user?.role === 'CITIZEN' ? '/dashboard/profile' : null" [style.cursor]="user?.role === 'CITIZEN' ? 'pointer' : 'default'" [title]="user?.role === 'CITIZEN' ? 'Update Profile' : ''">
+      <div class="user-avatar">{{userInitial}}</div>
+      <div class="user-info">
+        <div class="user-name">{{user?.name}}</div>
+        <div class="user-role">{{roleLabel}}</div>
+      </div>
+      @if (user?.role === 'CITIZEN') {
+        <i class="bi bi-chevron-right ms-auto text-muted" style="font-size: 12px;"></i>
+      }
+    </div>
+
+    <!-- Nav items -->
+    <nav class="sidebar-nav">
+      @for (item of visibleNav; track item.label) {
+        <a class="nav-item" [routerLink]="item.route" [queryParams]="item.queryParams || {}"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: !item.queryParams }"
+           [title]="item.label" (click)="closeSidebarOnMobile()">
+          <i class="bi" [class]="item.icon"></i>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="nav-item text-danger-soft w-100" (click)="logout()">
+        <i class="bi bi-box-arrow-left"></i>
+        <span class="nav-label">Sign out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ─────────────────────────────────────────────────────── -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="topbar-menu-btn d-lg-none" (click)="collapsed.set(!collapsed())">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="topbar-title">{{pageTitle}}</div>
+
+      <div class="topbar-right">
+        <!-- Notification bell -->
+        <div class="notif-btn-wrap position-relative">
+          <button class="icon-btn" (click)="toggleNotif()">
+            <i class="bi bi-bell"></i>
+            @if (unread() > 0) {
+              <span class="notif-dot">{{unread() > 9 ? '9+' : unread()}}</span>
+            }
+          </button>
+          @if (showNotif()) {
+            <div class="notif-dropdown">
+              <div class="notif-header">
+                <span>Notifications</span>
+                <button class="btn btn-link btn-sm p-0" (click)="markAll()">Mark all read</button>
+              </div>
+              <div class="notif-list">
+                @if (notifications().length === 0) {
+                  <div class="notif-empty">No notifications</div>
+                }
+                @for (n of notifications().slice(0, 8); track n.notificationId) {
+                  <div class="notif-item" [class.unread]="n.status==='UNREAD'" (click)="markRead(n)">
+                    <div class="notif-icon" [ngClass]="getCatClass(n.category)">
+                      <i class="bi" [class]="getCatIcon(n.category)"></i>
+                    </div>
+                    <div class="notif-body">
+                      <div class="notif-title">{{n.title}}</div>
+                      <div class="notif-msg">{{n.message}}</div>
+                      <div class="notif-time">{{n.createdDate | date:'short'}}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="topbar-avatar" [routerLink]="user?.role === 'CITIZEN' ? '/dashboard/profile' : null" [style.cursor]="user?.role === 'CITIZEN' ? 'pointer' : 'default'" [title]="user?.role === 'CITIZEN' ? 'My Profile' : user?.name">{{userInitial}}</div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="page-content">
+      <router-outlet/>
+    </main>
+  </div>
+</div>

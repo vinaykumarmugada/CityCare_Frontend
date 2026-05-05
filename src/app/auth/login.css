@@ -1,0 +1,67 @@
+.login-bg { background: #f8fafc; min-height: 100vh; display: flex; }
+.login-brand {
+  width: 760px; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center; padding: 3rem;
+  background: linear-gradient(160deg, #000d1a 0%, #0033a0 22%, #000d1a 42%, #00adef 62%, #000d1a 80%, #0033a0 100%);
+  background-size: 300% 300%;
+  animation: gradientShift 12s ease infinite;
+  position: relative;
+  overflow: hidden;
+}
+.login-brand::after {
+  content: '';
+  position: absolute;
+  top: 0; right: -60px;
+  width: 120px; height: 100%;
+  background: inherit;
+  filter: blur(40px);
+  pointer-events: none;
+}
+.login-brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 80%, rgba(255,255,255,.06) 0%, transparent 55%),
+              radial-gradient(circle at 80% 20%, rgba(255,255,255,.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.brand-logo { font-size: 3rem; color: rgba(255,255,255,.9); }
+.brand-title { font-family: 'Bebas Neue', sans-serif; font-size: 6rem; color: #fff; margin: 0; line-height: 1; letter-spacing: .05em; }
+.brand-sub   { font-family: 'Bebas Neue', sans-serif; color: rgba(255,255,255,.75); font-size: 1.6rem; margin-top: .5rem; line-height: 1.4; letter-spacing: .08em; }
+.brand-badges { display: flex; flex-wrap: wrap; gap: .5rem; }
+.brand-badge {
+  background: rgba(255,255,255,.15); color: #fff;
+  border-radius: 99px; padding: .3rem .85rem;
+  font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; gap: .4rem;
+}
+.login-card-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem; background: transparent; }
+.login-card {
+  background: #fff; border-radius: 20px;
+  padding: 2.5rem; width: 100%; max-width: 440px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.08);
+}
+.mobile-logo-icon { font-size: 1.8rem; color: var(--cc-primary); }
+.mobile-logo-text { font-family: 'Sora',sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--cc-text); }
+.login-btn { height: 44px; font-size: 15px; letter-spacing: .02em; }
+.input-group-text { border-color: var(--cc-border); }
+.form-control.border-start-0 { border-left: none; }
+.form-control.border-end-0   { border-right: none; }
+.nav-pills .nav-link {
+  color: var(--cc-text);
+  font-weight: 500;
+  padding: .45rem 1.25rem;
+  border: 1.5px solid var(--cc-border);
+  border-radius: 8px;
+}
+.nav-pills .nav-link.active {
+  background: var(--cc-primary);
+  border-color: var(--cc-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}

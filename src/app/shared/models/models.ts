@@ -7,24 +7,24 @@ export interface AuthResponse {
 }
 export interface ApiResponse<T> { success: boolean; message: string; data: T; }
 
-// Citizen (CitizenService)
+// Citizen
 export interface CitizenProfile {
   citizenId: number; name: string; dateOfBirth?: string; gender?: string;
   address?: string; contactInfo?: string; status?: string;
 }
-
 export interface CitizenDocument {
   documentId: number;
   verificationStatus: 'PENDING'|'VERIFIED'|'REJECTED';
   uploadedDate?: string;
 }
 
-// User (AuthService admin)
+// User
 export interface UserProfile {
   userId: number; name: string; email: string; role: string;
   phone?: string; status?: 'ACTIVE'|'INACTIVE'; createdAt?: string; updatedAt?: string;
 }
 
+// Emergency
 export interface Emergency {
   emergencyId: number; citizenId: number; type: string;
   location: string; description: string;
@@ -34,11 +34,13 @@ export interface Emergency {
 }
 export interface EmergencyRequest { type: string; location: string; description: string; }
 
+// Ambulance
 export interface Ambulance {
   ambulanceId: number; vehicleNumber: string; model: string;
   status: 'AVAILABLE'|'DISPATCHED'|'MAINTENANCE';
 }
 
+// Patient
 export interface Patient {
   patientId: number; citizenId: number; emergencyId?: number;
   admissionDate?: string; dischargeDate?: string;
@@ -47,6 +49,7 @@ export interface Patient {
   createdAt: string; updatedAt?: string;
 }
 
+// Treatment
 export interface Treatment {
   treatmentId: number;
   patient?: { patientId: number };
@@ -58,35 +61,38 @@ export interface Treatment {
   createdAt: string; updatedAt?: string;
 }
 
+// Staff
 export interface Staff {
   staffId?: number; id?: number; name: string; role: string;
   contactInfo?: string; status?: string; facilityId: number; userId?: number;
 }
 
+// Facility — matches backend: contactNumber, totalBeds, availableBeds
 export interface Facility {
   facilityId: number; name: string; type: string;
-  location: string; capacity: number;
+  location: string; contactNumber?: string;
+  totalBeds?: number; availableBeds?: number; capacity?: number;
   status: 'ACTIVE'|'INACTIVE'|'MAINTENANCE';
 }
 
+// Compliance
 export interface ComplianceRecord {
-  complianceId: number; entityId: number; type: string;
-  result: string; date?: string; notes: string;
-  officerId?: number; createdAt: string; updatedAt?: string;
+  complianceId: number; entityId: number; entityName?: string; type: string;
+  result: string; notes?: string;
+  officerId?: number; officerName?: string; createdAt: string; updatedAt?: string;
 }
-
 export interface Audit {
-  auditId: number; officerId?: number; scope?: string;
+  auditId: number; officerId?: number; officerName?: string; scope?: string;
   findings?: string; date?: string;
   status: 'SCHEDULED'|'IN_PROGRESS'|'COMPLETED'|'CANCELLED';
-  createdAt: string; updatedAt?: string;
+  completedBy?: string; createdAt: string; updatedAt?: string;
 }
-
 export interface AuditLog {
-  logId: number; userId: number; action: string;
+  logId: number; userId: number; userName?: string; action: string;
   resource: string; timestamp: string;
 }
 
+// Notification
 export interface Notification {
   notificationId: number; userId: number; entityId?: number;
   title: string; message: string; category: string;
@@ -95,8 +101,4 @@ export interface Notification {
   recipientEmail?: string;
 }
 
-export interface BotMessage { role: 'user'|'bot'; text: string; timestamp: Date; }
-export interface BotResponse {
-  reply: string; context?: string;
-  actionTaken?: string; actionResult?: any; processingTimeMs: number;
-}
+ 
