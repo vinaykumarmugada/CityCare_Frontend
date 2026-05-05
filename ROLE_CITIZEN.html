@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityCare - CITIZEN Role - Architecture & Flows</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <style>
+        :root {
+            --primary: #0dcaf0;
+            --primary-dark: #0a9dd9;
+        }
+
+        * {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e7f5ff 0%, #f0f9ff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 4px 15px rgba(13, 202, 240, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            transform: translateX(-5px);
+            color: white;
+        }
+
+        main {
+            padding: 40px 0;
+        }
+
+        .hero-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+        }
+
+        .hero-section h1 {
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 2.5rem;
+        }
+
+        .hero-section .description {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--primary);
+        }
+
+        .section-card h2 {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .flow-step {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex-grow: 1;
+        }
+
+        .step-content h4 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: #666;
+            margin: 0;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .code-block code {
+            color: #d4d4d4;
+        }
+
+        .files-list {
+            background: #f0fffe;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .file-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .file-info h5 {
+            margin: 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .file-info p {
+            margin: 5px 0 0 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .workflow-diagram {
+            background: #f8f9fa;
+            border: 2px dashed var(--primary);
+            border-radius: 8px;
+            padding: 25px;
+            margin: 25px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #2d3748;
+        }
+
+        .info-box {
+            background: #e7f5ff;
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info-box strong {
+            color: var(--primary);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #e7f5ff 0%, #f0f9ff 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            text-align: center;
+        }
+
+        .feature-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .feature-card h5 {
+            color: #333;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        table {
+            margin: 20px 0;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .footer-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .footer-link:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .back-to-dashboard {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .back-to-dashboard:hover {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 1.8rem;
+            }
+
+            .flow-step {
+                flex-direction: column;
+            }
+
+            .step-number {
+                width: 40px;
+                height: 40px;
+            }
+
+            .footer-nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container" style="max-width: 1200px;">
+            <span class="navbar-brand"><i class="bi bi-person-circle"></i> CITIZEN Role</span>
+            <span class="text-white">Emergency Reporting & Tracking</span>
+        </div>
+    </nav>
+
+    <main class="container" style="max-width: 1200px;">
+        <a href="ROLES_DASHBOARD.html" class="back-link">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1><i class="bi bi-person-circle"></i> CITIZEN - Role Overview</h1>
+            <p class="description">
+                Citizens are the end-users of the CityCare system who report medical emergencies, track their status in real-time, upload verification documents, and receive notifications about their requests.
+            </p>
+        </div>
+
+        <!-- Key Features -->
+        <div class="section-card">
+            <h2><i class="bi bi-star"></i> Key Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <i class="bi bi-telephone-plus"></i>
+                    <h5>Report Emergency</h5>
+                    <p>Quickly report a medical emergency with location and description</p>
+                </div>
+                <div class="feature-card">
+                    <i class="bi bi-eye"></i>
+                    <h5>Track Status</h5>
+                    <p>Real-time tracking of emergency status from report to resolution</p>
+                </div>
+                <div class="feature-card">
+                    <i class="bi bi-file-earmark-arrow-up"></i>
+                    <h5>Upload Documents</h5>
+                    <p>Upload verification documents for identity confirmation</p>
+                </div>
+                <div class="feature-card">
+                    <i class="bi bi-bell"></i>
+                    <h5>Notifications</h5>
+                    <p>Receive real-time notifications about your emergencies</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Files Involved -->
+        <div class="section-card">
+            <h2><i class="bi bi-folder-2"></i> Files Involved in CITIZEN Role</h2>
+            
+            <div class="files-list">
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>citizen.component.ts</h5>
+                        <p><strong>Purpose:</strong> Main component for citizen dashboard. Manages emergency reporting, status tracking, document uploads, and notifications.</p>
+                        <p><strong>Key Signals:</strong> emergencies, notifications, documents, loading, activeTab</p>
+                        <p><strong>Key Methods:</strong> reportEmergency(), loadEmergencies(), uploadDocument(), loadNotifications()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>citizen.html</h5>
+                        <p><strong>Purpose:</strong> UI template for citizen dashboard with emergency list, upload form, and notifications.</p>
+                        <p><strong>Key Features:</strong> Active/History tabs, Emergency list with status badges, Document upload modal</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>citizen.css</h5>
+                        <p><strong>Purpose:</strong> Styling for the citizen dashboard UI elements.</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>citizen.service.ts</h5>
+                        <p><strong>Purpose:</strong> API service for citizen-related operations.</p>
+                        <p><strong>Key Methods:</strong> getCitizenProfile(), getAllCitizens(), uploadDocument(), getDocuments()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>emergency.service.ts</h5>
+                        <p><strong>Purpose:</strong> API service for emergency operations.</p>
+                        <p><strong>Key Methods:</strong> reportEmergency(), getCitizenEmergencies(), getPendingEmergencies()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>notification.service.ts</h5>
+                        <p><strong>Purpose:</strong> API service for notification management.</p>
+                        <p><strong>Key Methods:</strong> getNotifications(), markAsRead()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>auth.service.ts</h5>
+                        <p><strong>Purpose:</strong> Authentication service for login, logout, and token management.</p>
+                        <p><strong>Key Methods:</strong> login(), logout(), getToken(), getUser(), isLoggedIn()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>toast.service.ts</h5>
+                        <p><strong>Purpose:</strong> Toast notification service for user feedback.</p>
+                        <p><strong>Key Methods:</strong> success(), error(), info(), warning()</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow -->
+        <div class="section-card">
+            <h2><i class="bi bi-diagram-3"></i> Step-by-Step Data Flow</h2>
+            
+            <h4 style="margin-top: 25px; margin-bottom: 20px; color: #333;">Scenario: Citizen Reports an Emergency</h4>
+
+            <div class="flow-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>LOGIN</h4>
+                    <p><strong>Files:</strong> login.component.ts, auth.service.ts</p>
+                    <p>Citizen enters email/password → Form validation via Reactive Forms → AuthService.login() → JWT token stored → Redirected to /dashboard/citizen via roleGuard</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>LOAD CITIZEN DASHBOARD</h4>
+                    <p><strong>Files:</strong> citizen.component.ts (ngOnInit)</p>
+                    <p>Component initializes → Loads citizen profile → Fetches emergencies, notifications, documents → Stores in signals → UI renders data</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>CITIZEN CLICKS "REPORT EMERGENCY"</h4>
+                    <p><strong>Files:</strong> citizen.html, citizen.component.ts</p>
+                    <p>User clicks button → Modal opens with form → Form template: type, location, description</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>FILL & SUBMIT FORM</h4>
+                    <p><strong>Files:</strong> citizen.html (template-driven form with ngModel)</p>
+                    <p>User enters emergency details → Two-way binding updates component eForm object → User clicks "Report"</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h4>VALIDATE & PREPARE DATA</h4>
+                    <p><strong>Files:</strong> citizen.component.ts (reportEmergency method)</p>
+                    <p>Check if form is complete → Validate type, location, description → Create payload object</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <h4>API CALL</h4>
+                    <p><strong>Files:</strong> citizen.component.ts, emergency.service.ts</p>
+                    <p>Call EmergencyService.reportEmergency(payload) → Returns Observable<ApiResponse<Emergency>></p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">7</div>
+                <div class="step-content">
+                    <h4>HTTP INTERCEPTOR</h4>
+                    <p><strong>Files:</strong> jwt.interceptor.ts</p>
+                    <p>Interceptor intercepts HTTP POST request → Retrieves JWT token from localStorage → Adds Authorization header → Sends to backend</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">8</div>
+                <div class="step-content">
+                    <h4>BACKEND PROCESSING</h4>
+                    <p><strong>API Endpoint:</strong> POST /emergencies</p>
+                    <p>Backend validates token → Creates Emergency record → Returns 200 OK with Emergency object or 401 if token invalid</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">9</div>
+                <div class="step-content">
+                    <h4>HANDLE RESPONSE</h4>
+                    <p><strong>Files:</strong> citizen.component.ts (subscribe callbacks)</p>
+                    <p>Check if r.success === true → Show toast.success("Emergency reported") → Reset form → Close modal</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">10</div>
+                <div class="step-content">
+                    <h4>UPDATE UI</h4>
+                    <p><strong>Files:</strong> citizen.component.ts, citizen.html</p>
+                    <p>Call loadEmergencies() → emergencies signal updated → Computed signals recalculate (activeEmergencies) → Template re-renders → New emergency appears in list with status "REPORTED"</p>
+                </div>
+            </div>
+
+            <div class="workflow-diagram">┌────────────────────────────────────────────────────┐
+│ 1. CITIZEN LOGIN                                   │
+│    citizen.component.ts ← login.component.ts      │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 2. LOAD DASHBOARD                                │
+│    citizen.component.ts (ngOnInit)               │
+│    - Load emergencies (signal)                   │
+│    - Load notifications (signal)                 │
+│    - Load documents (signal)                     │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 3. CITIZEN DASHBOARD DISPLAYED                   │
+│    citizen.html renders:                         │
+│    - Emergency list (activeEmergencies computed) │
+│    - Modal form ready                            │
+└────────────────────┬─────────────────────────────┘
+                     │
+           [USER CLICKS "REPORT"]
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 4. MODAL OPENS                                   │
+│    citizen.html - Modal template                 │
+└────────────────────┬─────────────────────────────┘
+                     │
+           [USER FILLS FORM]
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 5. SUBMIT FORM                                   │
+│    citizen.component.ts.reportEmergency()        │
+│    - Validate data                               │
+│    - Create payload                              │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 6. HTTP CALL                                     │
+│    emergency.service.ts.reportEmergency()        │
+│    POST /emergencies                             │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 7. JWT INTERCEPTOR                               │
+│    jwt.interceptor.ts                            │
+│    - Add Authorization header                    │
+│    - Add User ID header                          │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 8. BACKEND                                       │
+│    POST /emergencies                             │
+│    - Validate JWT token                          │
+│    - Create Emergency                            │
+│    - Log action to AuditLog                      │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 9. RESPONSE                                      │
+│    200 OK with Emergency object                  │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 10. UPDATE UI                                    │
+│    emergencies signal updated                    │
+│    activeEmergencies computed                    │
+│    citizen.html re-renders                       │
+│    New emergency visible with status REPORTED    │
+└────────────────────────────────────────────────────┘
+            </div>
+        </div>
+
+        <!-- Code Examples -->
+        <div class="section-card">
+            <h2><i class="bi bi-code-square"></i> Code Examples</h2>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Component: Signals & State Management</h4>
+            <div class="code-block"><pre><code>// From citizen.component.ts
+export class CitizenComponent implements OnInit {
+  private citizenService = inject(CitizenService);
+  private emergencyService = inject(EmergencyService);
+  private notificationService = inject(NotificationService);
+  
+  // Signals for reactive state
+  emergencies = signal<Emergency[]>([]);
+  notifications = signal<any[]>([]);
+  documents = signal<CitizenDocument[]>([]);
+  loading = signal(false);
+  activeTab = signal<'active' | 'history'>('active');
+  
+  // Computed: Auto-filter emergencies by status
+  activeEmergencies = computed(() => 
+    this.emergencies().filter(e => 
+      e.status === 'REPORTED' || e.status === 'DISPATCHED'
+    )
+  );
+  
+  historyEmergencies = computed(() => 
+    this.emergencies().filter(e => 
+      e.status === 'ADMITTED' || e.status === 'CLOSED'
+    )
+  );
+  
+  displayedEmergencies = computed(() =>
+    this.activeTab() === 'active' 
+      ? this.activeEmergencies() 
+      : this.historyEmergencies()
+  );
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Report Emergency: Template-Driven Form</h4>
+            <div class="code-block"><pre><code>// From citizen.html - Emergency Report Form
+&lt;div class="modal-body"&gt;
+  &lt;div class="mb-3"&gt;
+    &lt;select class="form-select" [(ngModel)]="eForm.type" required&gt;
+      &lt;option value=""&gt;Emergency Type&lt;/option&gt;
+      &lt;option value="MEDICAL"&gt;Medical&lt;/option&gt;
+      &lt;option value="ACCIDENT"&gt;Accident&lt;/option&gt;
+      &lt;option value="OTHER"&gt;Other&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/div&gt;
+  
+  &lt;div class="mb-3"&gt;
+    &lt;input class="form-control" [(ngModel)]="eForm.location" 
+           placeholder="Your Location" required&gt;
+  &lt;/div&gt;
+  
+  &lt;div class="mb-3"&gt;
+    &lt;textarea class="form-control" [(ngModel)]="eForm.description" 
+              placeholder="Describe the emergency..." rows="3"&gt;&lt;/textarea&gt;
+  &lt;/div&gt;
+  
+  &lt;button class="btn btn-primary" (click)="reportEmergency()" 
+          [disabled]="submitting()"&gt;
+    @if(submitting()) {
+      &lt;span class="spinner-border spinner-border-sm me-2"&gt;&lt;/span&gt;
+    }
+    Report Emergency
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Report Emergency: Component Logic</h4>
+            <div class="code-block"><pre><code>// From citizen.component.ts - Report Emergency Method
+reportEmergency() {
+  // Validate form
+  if (!this.eForm.type || !this.eForm.location || !this.eForm.description) {
+    this.toast.error('Please fill all required fields');
+    return;
+  }
+  
+  this.submitting.set(true);
+  
+  // Call service with form data
+  this.emergencyService.reportEmergency(this.eForm).subscribe({
+    next: (response) => {
+      this.submitting.set(false);
+      
+      if (response.success) {
+        this.toast.success('Emergency reported successfully');
+        
+        // Reset form
+        this.eForm = { type: '', location: '', description: '' };
+        
+        // Close modal
+        this.showModal.set(false);
+        
+        // Refresh emergencies list
+        this.loadEmergencies();
+      } else {
+        this.toast.error(response.message || 'Failed to report emergency');
+      }
+    },
+    error: (error) => {
+      this.submitting.set(false);
+      
+      if (error.status === 401) {
+        this.toast.error('Session expired. Please login again.');
+        this.auth.logout();
+      } else {
+        this.toast.error('Error: ' + (error?.error?.message || 'Unknown error'));
+      }
+    }
+  });
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Load Emergencies: Update Signals</h4>
+            <div class="code-block"><pre><code>// From citizen.component.ts - Load Emergencies
+loadEmergencies() {
+  this.loading.set(true);
+  
+  this.emergencyService.getCitizenEmergencies(this.user!.userId)
+    .subscribe({
+      next: (response) => {
+        this.loading.set(false);
+        
+        if (response.success) {
+          // Update emergencies signal
+          // This automatically triggers computed signals
+          // which re-calculate activeEmergencies & historyEmergencies
+          this.emergencies.set(response.data);
+        }
+      },
+      error: (error) => {
+        this.loading.set(false);
+        this.toast.error('Failed to load emergencies');
+      }
+    });
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Emergency Service: API Call</h4>
+            <div class="code-block"><pre><code>// From emergency.service.ts
+export class EmergencyService {
+  private base = environment.apiUrl;
+  constructor(private http: HttpClient) {}
+  
+  reportEmergency(body: EmergencyRequest): 
+    Observable<ApiResponse<Emergency>> {
+    return this.http.post<ApiResponse<Emergency>>(
+      `${this.base}/emergencies`, 
+      body
+    );
+  }
+  
+  getCitizenEmergencies(citizenId: number): 
+    Observable<ApiResponse<Emergency[]>> {
+    return this.http.get<ApiResponse<Emergency[]>>(
+      `${this.base}/emergencies/citizen/${citizenId}`
+    );
+  }
+}</code></pre></div>
+        </div>
+
+        <!-- Models -->
+        <div class="section-card">
+            <h2><i class="bi bi-database"></i> Data Models</h2>
+            
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Emergency Interface</h4>
+            <div class="code-block"><pre><code>// From models.ts
+export interface Emergency {
+  emergencyId: number;
+  citizenId: number;
+  type: string;
+  location: string;
+  description: string;
+  status: 'REPORTED'|'DISPATCHED'|'ADMITTED'|'CLOSED';
+  dispatcherId?: number;
+  ambulance?: Ambulance;
+  dispatchedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Citizen & Document Interfaces</h4>
+            <div class="code-block"><pre><code>// From models.ts
+export interface CitizenProfile {
+  citizenId: number;
+  name: string;
+  dateOfBirth?: string;
+  gender?: string;
+  address?: string;
+  contactInfo?: string;
+  status?: string;
+}
+
+export interface CitizenDocument {
+  documentId: number;
+  verificationStatus: 'PENDING'|'VERIFIED'|'REJECTED';
+  uploadedDate?: string;
+}</code></pre></div>
+        </div>
+
+        <!-- Guard & Auth -->
+        <div class="section-card">
+            <h2><i class="bi bi-shield-check"></i> Authentication & Guards</h2>
+            
+            <div class="info-box">
+                <strong>CITIZEN Route Protection:</strong> The citizen route is protected by authGuard and roleGuard(['CITIZEN'])
+            </div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Route Configuration</h4>
+            <div class="code-block"><pre><code>// From app.routes.ts
+{
+  path: 'dashboard',
+  canActivate: [authGuard],  // Must be logged in
+  loadComponent: () => import('./dashboard/dashboard-shell.component')
+    .then(m => m.DashboardShellComponent),
+  children: [
+    {
+      path: 'citizen',
+      canActivate: [roleGuard(['CITIZEN'])],  // Must be CITIZEN role
+      loadComponent: () => import('./dashboard/citizen/citizen.component')
+        .then(m => m.CitizenComponent)
+    }
+  ]
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">JWT Token Flow</h4>
+            <p>Every API request automatically includes JWT token via interceptor:</p>
+            <div class="code-block"><pre><code>// Headers added by jwt.interceptor.ts
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+X-Auth-UserId: 123</code></pre></div>
+        </div>
+
+        <!-- Key Concepts -->
+        <div class="section-card">
+            <h2><i class="bi bi-lightbulb"></i> Key Concepts in CITIZEN Role</h2>
+            
+            <div style="margin: 20px 0;">
+                <h5 style="color: #333; font-weight: 600; margin-bottom: 10px;">
+                    <i class="bi bi-lightning-charge" style="color: var(--primary);"></i> 
+                    Angular Signals
+                </h5>
+                <p>Emergencies, notifications, and documents are managed using signals for fine-grained reactive updates. When a signal changes, only the dependent parts of the template re-render.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h5 style="color: #333; font-weight: 600; margin-bottom: 10px;">
+                    <i class="bi bi-calculator" style="color: var(--primary);"></i> 
+                    Computed Properties
+                </h5>
+                <p>activeEmergencies and historyEmergencies are computed properties that automatically update when the emergencies signal changes, providing filtered lists based on status.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h5 style="color: #333; font-weight: 600; margin-bottom: 10px;">
+                    <i class="bi bi-pencil" style="color: var(--primary);"></i> 
+                    Template-Driven Forms
+                </h5>
+                <p>The emergency report form uses [(ngModel)] for two-way binding with the eForm object. Simple validation is done in the component method before API call.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h5 style="color: #333; font-weight: 600; margin-bottom: 10px;">
+                    <i class="bi bi-shuffle" style="color: var(--primary);"></i> 
+                    RxJS Observables
+                </h5>
+                <p>All API calls return Observable<ApiResponse<T>>. Component subscribes to observe responses and handle errors with proper error handling for 401 auth errors.</p>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="section-card" style="background: linear-gradient(135deg, #e7f5ff 0%, #f0f9ff 100%); border-left-color: var(--primary);">
+            <h2 style="color: var(--primary);"><i class="bi bi-check-circle"></i> Summary</h2>
+            <p>The CITIZEN role provides a seamless emergency reporting experience with real-time status tracking. The architecture uses Angular Signals for reactive state management, computed properties for auto-filtering, and proper authentication/authorization through guards and JWT interceptors. All data flows through well-structured services that handle API communication, making the code maintainable and scalable.</p>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="footer-nav">
+            <a href="ROLES_DASHBOARD.html" class="footer-link back-to-dashboard">
+                <i class="bi bi-arrow-left"></i> Back to All Roles
+            </a>
+            <a href="ROLE_DOCTOR.html" class="footer-link">
+                Next: DOCTOR Role <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script>
+        document.querySelectorAll('.code-block code').forEach(el => {
+            hljs.highlightElement(el);
+        });
+    </script>
+</body>
+</html>

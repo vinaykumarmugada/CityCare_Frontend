@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityCare - DOCTOR/NURSE Role - Architecture & Flows</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #0a58ca;
+        }
+
+        * {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e7f1ff 0%, #f0f4ff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            transform: translateX(-5px);
+            color: white;
+        }
+
+        main {
+            padding: 40px 0;
+        }
+
+        .hero-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+        }
+
+        .hero-section h1 {
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 2.5rem;
+        }
+
+        .hero-section .description {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--primary);
+        }
+
+        .section-card h2 {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .flow-step {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex-grow: 1;
+        }
+
+        .step-content h4 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: #666;
+            margin: 0;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .code-block code {
+            color: #d4d4d4;
+        }
+
+        .files-list {
+            background: #f0fffe;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .file-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .file-info h5 {
+            margin: 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .file-info p {
+            margin: 5px 0 0 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .workflow-diagram {
+            background: #f8f9fa;
+            border: 2px dashed var(--primary);
+            border-radius: 8px;
+            padding: 25px;
+            margin: 25px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #2d3748;
+        }
+
+        .info-box {
+            background: #e7f1ff;
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info-box strong {
+            color: var(--primary);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #e7f1ff 0%, #f0f4ff 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            text-align: center;
+        }
+
+        .feature-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .feature-card h5 {
+            color: #333;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        table {
+            margin: 20px 0;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .footer-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: white;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .footer-link:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .back-to-dashboard {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .back-to-dashboard:hover {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 1.8rem;
+            }
+
+            .flow-step {
+                flex-direction: column;
+            }
+
+            .step-number {
+                width: 40px;
+                height: 40px;
+            }
+
+            .footer-nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container" style="max-width: 1200px;">
+            <span class="navbar-brand"><i class="bi bi-person-workspace"></i> DOCTOR/NURSE Role</span>
+            <span class="text-white">Patient Treatment & Medical Records</span>
+        </div>
+    </nav>
+
+    <main class="container" style="max-width: 1200px;">
+        <a href="ROLES_DASHBOARD.html" class="back-link">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1><i class="bi bi-person-workspace"></i> DOCTOR/NURSE - Role Overview</h1>
+            <p class="description">
+                Doctors and Nurses are medical professionals who manage patient treatments, create treatment records, track patient status, and provide medical care to admitted patients in the hospital system.
+            </p>
+        </div>
+
+        <!-- Key Features -->
+        <div class="section-card">
+            <h2><i class="bi bi-star"></i> Key Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <i class="bi bi-people"></i>
+                    <h5>View Patients</h5>
+                    <p>See all admitted patients with status and ward information</p>
+                </div>
+                <div class="feature-card">
+                    <i class="bi bi-pill"></i>
+                    <h5>Assign Treatments</h5>
+                    <p>Create treatment records with medication and dosage details</p>
+                </div>
+                <div class="feature-card">
+                    <i class="bi bi-graph-up"></i>
+                    <h5>Track Status</h5>
+                    <p>Monitor patient status from admission to discharge</p>
+                </div>
+                <div class="feature-card">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <h5>Medical Records</h5>
+                    <p>Access and manage complete patient medical history</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Files Involved -->
+        <div class="section-card">
+            <h2><i class="bi bi-folder-2"></i> Files Involved in DOCTOR/NURSE Role</h2>
+            
+            <div class="files-list">
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>doctor.component.ts</h5>
+                        <p><strong>Purpose:</strong> Main component for doctor/nurse dashboard. Manages patient viewing and treatment assignment.</p>
+                        <p><strong>Key Signals:</strong> patients, myTreatments, selectedPatient, loading, submitting</p>
+                        <p><strong>Key Methods:</strong> loadAll(), selectPatient(), assignTreatment(), getTreatmentsByDoctor()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>doctor.html</h5>
+                        <p><strong>Purpose:</strong> UI template for doctor dashboard with patient list, treatment form, and statistics.</p>
+                        <p><strong>Key Features:</strong> Patient table, Critical patients count, My treatments list, Assignment modal</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>doctor.css</h5>
+                        <p><strong>Purpose:</strong> Styling for the doctor dashboard UI elements.</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>patient.service.ts</h5>
+                        <p><strong>Purpose:</strong> API service for patient-related operations.</p>
+                        <p><strong>Key Methods:</strong> getAllPatients(), admitPatient(), getTreatmentsByDoctor(), assignTreatment()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>citizen.service.ts</h5>
+                        <p><strong>Purpose:</strong> API service for citizen profile data (for patient name lookup).</p>
+                        <p><strong>Key Methods:</strong> getAllCitizens(), getCitizenProfile()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>auth.service.ts</h5>
+                        <p><strong>Purpose:</strong> Authentication service for doctor identity and current user info.</p>
+                        <p><strong>Key Methods:</strong> getUserId(), getUser(), isLoggedIn()</p>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <div class="file-icon"><i class="bi bi-file-code"></i></div>
+                    <div class="file-info">
+                        <h5>toast.service.ts</h5>
+                        <p><strong>Purpose:</strong> Toast notification service for user feedback and confirmations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow -->
+        <div class="section-card">
+            <h2><i class="bi bi-diagram-3"></i> Step-by-Step Data Flow</h2>
+            
+            <h4 style="margin-top: 25px; margin-bottom: 20px; color: #333;">Scenario: Doctor Assigns Treatment to Patient</h4>
+
+            <div class="flow-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>LOGIN & AUTHORIZATION</h4>
+                    <p><strong>Files:</strong> login.component.ts, auth.service.ts</p>
+                    <p>Doctor enters credentials → Validates role (DOCTOR or NURSE) → JWT token stored → Redirected to /dashboard/doctor via roleGuard</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>LOAD DOCTOR DASHBOARD</h4>
+                    <p><strong>Files:</strong> doctor.component.ts (ngOnInit → loadAll())</p>
+                    <p>Fetch all patients, my treatments, citizen names → Store in signals → UI displays patient statistics (critical count, admitted count)</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>DISPLAY PATIENT LIST</h4>
+                    <p><strong>Files:</strong> doctor.html (table with @for loop)</p>
+                    <p>Template renders patients signal → Shows: ID, Citizen Name, Ward, Admission Date, Status, Actions</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>SELECT PATIENT</h4>
+                    <p><strong>Files:</strong> doctor.component.ts (selectPatient method)</p>
+                    <p>Doctor clicks "Add Treatment" button for specific patient → Sets selectedPatient signal → Opens modal</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h4>SHOW TREATMENT FORM</h4>
+                    <p><strong>Files:</strong> doctor.html (modal template)</p>
+                    <p>Modal displays: Patient details (ward, status) → Treatment form fields (description, medication, dosage)</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <h4>FILL & SUBMIT FORM</h4>
+                    <p><strong>Files:</strong> doctor.html, doctor.component.ts</p>
+                    <p>Doctor enters treatment details via template-driven form → [(ngModel)] updates tForm → Clicks "Assign"</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">7</div>
+                <div class="step-content">
+                    <h4>VALIDATE & PREPARE</h4>
+                    <p><strong>Files:</strong> doctor.component.ts (assignTreatment method)</p>
+                    <p>Check if form complete → Validate description, medication, dosage → Create payload with doctorId</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">8</div>
+                <div class="step-content">
+                    <h4>API CALL</h4>
+                    <p><strong>Files:</strong> doctor.component.ts, patient.service.ts</p>
+                    <p>Call PatientService.assignTreatment(payload) → Returns Observable<ApiResponse<Treatment>></p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">9</div>
+                <div class="step-content">
+                    <h4>JWT INTERCEPTOR</h4>
+                    <p><strong>Files:</strong> jwt.interceptor.ts</p>
+                    <p>Intercept HTTP POST → Add JWT token header → Add Doctor ID header → Send to backend</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">10</div>
+                <div class="step-content">
+                    <h4>BACKEND PROCESSING</h4>
+                    <p><strong>API Endpoint:</strong> POST /patients/treatments</p>
+                    <p>Backend validates token → Validates doctor is assigned to patient's facility → Creates Treatment record → Logs to AuditLog</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">11</div>
+                <div class="step-content">
+                    <h4>HANDLE RESPONSE</h4>
+                    <p><strong>Files:</strong> doctor.component.ts (subscribe callbacks)</p>
+                    <p>Receive 200 OK → Show success toast → Reset form → Close modal → Refresh treatments</p>
+                </div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-number">12</div>
+                <div class="step-content">
+                    <h4>UPDATE UI</h4>
+                    <p><strong>Files:</strong> doctor.component.ts, doctor.html</p>
+                    <p>Update myTreatments signal → Template re-renders → New treatment appears in treatments list → Doctor can see "Assign by: [Doctor Name]"</p>
+                </div>
+            </div>
+
+            <div class="workflow-diagram">┌────────────────────────────────────────────────────┐
+│ 1. DOCTOR LOGIN                                    │
+│    doctor.component.ts ← login.component.ts       │
+│    Role checked: DOCTOR | NURSE                   │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 2. LOAD DASHBOARD                                │
+│    doctor.component.ts (loadAll)                 │
+│    - Load patients signal                         │
+│    - Load myTreatments signal                     │
+│    - Load citizens (for name lookup)              │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 3. DISPLAY PATIENTS TABLE                        │
+│    @for (patient of patients(); track patient.id)│
+│    Columns:                                      │
+│    - Patient ID, Name, Ward, Status              │
+│    - Actions: "Add Treatment" button              │
+└────────────────────┬─────────────────────────────┘
+                     │
+           [DOCTOR CLICKS "ADD TREATMENT"]
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 4. SELECT PATIENT                                │
+│    doctor.component.ts.selectPatient()           │
+│    - Set selectedPatient signal                  │
+│    - Reset tForm                                 │
+│    - Show treatment modal                        │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 5. TREATMENT FORM DISPLAYED                      │
+│    doctor.html - Modal                           │
+│    Template-driven form with [(ngModel)]         │
+│    Fields: description, medicationName, dosage   │
+└────────────────────┬─────────────────────────────┘
+                     │
+           [DOCTOR FILLS & SUBMITS]
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 6. SUBMIT FORM                                   │
+│    doctor.component.ts.assignTreatment()         │
+│    - Validate form                               │
+│    - Create payload with:                        │
+│      {patientId, description, medicationName,    │
+│       dosage, assignedById: doctorId}            │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 7. HTTP POST CALL                                │
+│    patient.service.ts.assignTreatment()          │
+│    POST /patients/treatments                     │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 8. JWT INTERCEPTOR                               │
+│    jwt.interceptor.ts                            │
+│    - Add Authorization: Bearer {token}           │
+│    - Add X-Auth-UserId: {doctorId}               │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 9. BACKEND                                       │
+│    POST /patients/treatments                     │
+│    - Validate JWT & doctor ID                    │
+│    - Create Treatment record                     │
+│    - Log: ASSIGN_TREATMENT action                │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 10. RESPONSE                                     │
+│    200 OK with Treatment object                  │
+└────────────────────┬─────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────┐
+│ 11. UPDATE UI                                    │
+│    myTreatments signal updated                   │
+│    doctor.html re-renders                        │
+│    New treatment visible in list                 │
+│    Modal closes automatically                    │
+└────────────────────────────────────────────────────┘
+            </div>
+        </div>
+
+        <!-- Code Examples -->
+        <div class="section-card">
+            <h2><i class="bi bi-code-square"></i> Code Examples</h2>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Component: Signals & State</h4>
+            <div class="code-block"><pre><code>// From doctor.component.ts
+export class DoctorComponent implements OnInit {
+  private patientService = inject(PatientService);
+  private citizenService = inject(CitizenService);
+  private auth = inject(AuthService);
+  private toast = inject(ToastService);
+
+  // Signals for reactive state
+  patients = signal<Patient[]>([]);
+  citizens = signal<CitizenProfile[]>([]);
+  myTreatments = signal<Treatment[]>([]);
+  selectedPatient = signal<Patient | null>(null);
+  loading = signal(false);
+  submitting = signal(false);
+
+  // Template form data
+  tForm = { description: '', medicationName: '', dosage: '' };
+
+  // Computed: Real-time counts
+  get criticalCount() {
+    return this.patients()
+      .filter(p => p.status === 'UNDER_OBSERVATION').length;
+  }
+
+  get admittedCount() {
+    return this.patients()
+      .filter(p => p.status === 'ADMITTED').length;
+  }
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Load All Data: Parallel API Calls</h4>
+            <div class="code-block"><pre><code>// From doctor.component.ts
+loadAll() {
+  this.loading.set(true);
+
+  // Call 1: Get all patients
+  this.patientService.getAllPatients().subscribe({
+    next: r => {
+      this.loading.set(false);
+      if (r.success) this.patients.set(r.data);
+    },
+    error: () => this.loading.set(false)
+  });
+
+  // Call 2: Get my treatments (only for current doctor)
+  this.patientService.getTreatmentsByDoctor(
+    this.auth.getUserId()
+  ).subscribe(r => {
+    if (r.success) this.myTreatments.set(r.data);
+  });
+
+  // Call 3: Get citizen names for lookup
+  this.citizenService.getAllCitizens().subscribe(r => {
+    if (r.success) this.citizens.set(r.data);
+  });
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Select Patient: Show Modal</h4>
+            <div class="code-block"><pre><code>// From doctor.component.ts
+selectPatient(p: Patient) {
+  // Set selected patient signal
+  this.selectedPatient.set(p);
+
+  // Reset treatment form
+  this.tForm = { description: '', medicationName: '', dosage: '' };
+
+  // Show modal (modal visibility controlled by showModal signal)
+  this.showTreatmentModal.set(true);
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Assign Treatment: Template-Driven Form</h4>
+            <div class="code-block"><pre><code>// From doctor.html - Treatment Assignment Modal
+&lt;div class="modal-body"&gt;
+  &lt;h5&gt;Patient: {{selectedPatient()?.patientId}} - 
+      {{selectedPatient()?.ward}}&lt;/h5&gt;
+  
+  &lt;div class="mb-3"&gt;
+    &lt;label&gt;Treatment Description&lt;/label&gt;
+    &lt;textarea class="form-control" [(ngModel)]="tForm.description" 
+              placeholder="Describe the treatment..." rows="3"
+              required&gt;&lt;/textarea&gt;
+  &lt;/div&gt;
+  
+  &lt;div class="mb-3"&gt;
+    &lt;label&gt;Medication Name&lt;/label&gt;
+    &lt;input class="form-control" [(ngModel)]="tForm.medicationName" 
+           placeholder="Medication name" required&gt;
+  &lt;/div&gt;
+  
+  &lt;div class="mb-3"&gt;
+    &lt;label&gt;Dosage&lt;/label&gt;
+    &lt;input class="form-control" [(ngModel)]="tForm.dosage" 
+           placeholder="e.g., 500mg, 2 tablets" required&gt;
+  &lt;/div&gt;
+  
+  &lt;button class="btn btn-primary" (click)="assignTreatment()" 
+          [disabled]="submitting()"&gt;
+    @if(submitting()) {
+      &lt;span class="spinner-border spinner-border-sm me-2"&gt;&lt;/span&gt;
+    }
+    Assign Treatment
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Assign Treatment: Component Logic</h4>
+            <div class="code-block"><pre><code>// From doctor.component.ts
+assignTreatment() {
+  const p = this.selectedPatient();
+  
+  // Validate
+  if (!p || !this.tForm.description || !this.tForm.medicationName) {
+    this.toast.error('Fill all required fields');
+    return;
+  }
+
+  this.submitting.set(true);
+
+  const payload = {
+    patientId: p.patientId,
+    description: this.tForm.description,
+    medicationName: this.tForm.medicationName,
+    dosage: this.tForm.dosage,
+    assignedById: this.auth.getUserId()
+  };
+
+  this.patientService.assignTreatment(payload).subscribe({
+    next: r => {
+      this.submitting.set(false);
+      
+      if (r.success) {
+        this.toast.success('Treatment assigned successfully');
+        
+        // Reset & close
+        this.showTreatmentModal.set(false);
+        this.selectedPatient.set(null);
+        
+        // Refresh treatments list
+        this.loadAll();
+      }
+    },
+    error: (error) => {
+      this.submitting.set(false);
+      this.toast.error('Error: ' + error?.error?.message);
+    }
+  });
+}</code></pre></div>
+
+            <h4 style="margin-top: 25px; margin-bottom: 15px;">Patient Service: API Call</h4>
+            <div class="code-block"><pre><code>// From patient.service.ts
+export class PatientService {
+  private base = environment.apiUrl;
+
+  getAllPatients(): Observable<ApiResponse<Patient[]>> {
+    return this.http.get<ApiResponse<Patient[]>>(
+      `${this.base}/patients`
+    );
+  }
+
+  getTreatmentsByDoctor(doctorId: number): 
+    Observable<ApiResponse<Treatment[]>> {
+    return this.http.get<ApiResponse<Treatment[]>>(
+      `${this.base}/treatments/doctor/${doctorId}`
+    );
+  }
+
+  assignTreatment(body: any): 
+    Observable<ApiResponse<Treatment>> {
+    return this.http.post<ApiResponse<Treatment>>(
+      `${this.base}/patients/treatments`,
+      body
+    );
+  }
+}</code></pre></div>
+        </div>
+
+        <!-- Key Concepts -->
+        <div class="section-card">
+            <h2><i class="bi bi-lightbulb"></i> Key Concepts in DOCTOR Role</h2>
+            
+            <div style="margin: 20px 0;">
+                <h5 style="color: #333; font-weight: 600; margin-bottom: 10px;">
+                    <i class="bi bi-lightning-charge" style="color: var(--primary);"></i> 
+                    Signals for Patient & Treatment State
+                </h5>
+                <p>Patients, treatments, and selected patient are managed with signals. When signals update, only affected template sections re-render for optimal performance.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h5 style="color: #333; font-weight: 600; margin-bottom: 10px;">
+                    <i class="bi bi-calculator" style="color: var(--primary);"></i> 
+                    Computed Properties for Counts
+                </h5>
+                <p>criticalCount and admittedCount are computed from the patients array, automatically updating whenever patient data changes.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h5 style="color: #333; font-weight: 600; margin-bottom: 10px;">
+                    <i class="bi bi-pencil" style="color: var(--primary);"></i> 
+                    Template-Driven Forms
+                </h5>
+                <p>Treatment assignment form uses [(ngModel)] for two-way binding with tForm object. Validation happens in component before API call.</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h5 style="color: #333; font-weight: 600; margin-bottom: 10px;">
+                    <i class="bi bi-shuffle" style="color: var(--primary);"></i> 
+                    Parallel API Calls
+                </h5>
+                <p>loadAll() makes three parallel API calls using separate subscribe() statements for patients, treatments, and citizens to optimize load time.</p>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="section-card" style="background: linear-gradient(135deg, #e7f1ff 0%, #f0f4ff 100%); border-left-color: var(--primary);">
+            <h2 style="color: var(--primary);"><i class="bi bi-check-circle"></i> Summary</h2>
+            <p>The DOCTOR/NURSE role provides an intuitive interface for patient management and treatment assignment. Using Angular Signals for state management, the dashboard efficiently displays patient statistics, enables quick treatment creation, and maintains a personal treatment history. The role-based access control ensures only medical professionals can access patient data, and the JWT interceptor automatically handles authentication for all API calls.</p>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="footer-nav">
+            <a href="ROLES_DASHBOARD.html" class="footer-link back-to-dashboard">
+                <i class="bi bi-arrow-left"></i> Back to All Roles
+            </a>
+            <a href="ROLE_DISPATCHER.html" class="footer-link">
+                Next: DISPATCHER Role <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script>
+        document.querySelectorAll('.code-block code').forEach(el => {
+            hljs.highlightElement(el);
+        });
+    </script>
+</body>
+</html>

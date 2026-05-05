@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityCare - Role-Based Architecture & Flows</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .hero {
+            padding: 60px 0;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .role-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border-top: 5px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .role-card.citizen { border-top-color: #0dcaf0; }
+        .role-card.doctor { border-top-color: #0d6efd; }
+        .role-card.dispatcher { border-top-color: #ffc107; }
+        .role-card.admin { border-top-color: #dc3545; }
+        .role-card.compliance { border-top-color: #198754; }
+        .role-card.auth { border-top-color: #6c757d; }
+
+        .role-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .role-card h3 {
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .role-card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .btn-role {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-role-citizen { background: linear-gradient(135deg, #0dcaf0, #0a9dd9); }
+        .btn-role-doctor { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+        .btn-role-dispatcher { background: linear-gradient(135deg, #ffc107, #e0a800); }
+        .btn-role-admin { background: linear-gradient(135deg, #dc3545, #bb2d3b); }
+        .btn-role-compliance { background: linear-gradient(135deg, #198754, #146c43); }
+        .btn-role-auth { background: linear-gradient(135deg, #6c757d, #5a6268); }
+
+        .btn-role:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            color: white;
+            text-decoration: none;
+        }
+
+        .features {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .feature-item i {
+            color: #0dcaf0;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 60px;
+        }
+
+        .section-title {
+            color: white;
+            text-align: center;
+            margin: 50px 0 40px 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-label {
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .container-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                gap: 30px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-main">
+            <span class="navbar-brand"><i class="bi bi-hospital"></i> CityCare</span>
+            <span class="text-white ms-auto">Role-Based Architecture & Flows</span>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container-main">
+            <h1><i class="bi bi-diagram-3"></i> CityCare System</h1>
+            <p>Complete Role-Based Architecture & Step-by-Step Flows</p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">6</div>
+                    <div class="stat-label">User Roles</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">9</div>
+                    <div class="stat-label">Core Services</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">15+</div>
+                    <div class="stat-label">Components</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Type Safe</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-main">
+        <h2 class="section-title"><i class="bi bi-people"></i> User Roles & Workflows</h2>
+
+        <div class="grid-container">
+            <!-- CITIZEN -->
+            <div class="role-card citizen">
+                <div class="role-icon text-info-emphasis"><i class="bi bi-person-circle"></i></div>
+                <h3>CITIZEN</h3>
+                <p>Report emergencies, track status, upload documents</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Emergency Reporting
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Status Tracking
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Document Upload
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Notifications
+                    </div>
+                </div>
+                <a href="ROLE_CITIZEN.html" class="btn-role btn-role-citizen"><i class="bi bi-arrow-right"></i> View Details</a>
+            </div>
+
+            <!-- DOCTOR/NURSE -->
+            <div class="role-card doctor">
+                <div class="role-icon text-primary"><i class="bi bi-person-workspace"></i></div>
+                <h3>DOCTOR/NURSE</h3>
+                <p>Manage patient treatments and medical records</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> View Patients
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Assign Treatments
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Track Patient Status
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Manage Records
+                    </div>
+                </div>
+                <a href="ROLE_DOCTOR.html" class="btn-role btn-role-doctor"><i class="bi bi-arrow-right"></i> View Details</a>
+            </div>
+
+            <!-- DISPATCHER -->
+            <div class="role-card dispatcher">
+                <div class="role-icon text-warning"><i class="bi bi-truck"></i></div>
+                <h3>DISPATCHER</h3>
+                <p>Assign ambulances to emergencies and track dispatch</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> View Emergencies
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Dispatch Ambulances
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Track Assignments
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Fleet Management
+                    </div>
+                </div>
+                <a href="ROLE_DISPATCHER.html" class="btn-role btn-role-dispatcher"><i class="bi bi-arrow-right"></i> View Details</a>
+            </div>
+
+            <!-- ADMIN -->
+            <div class="role-card admin">
+                <div class="role-icon text-danger"><i class="bi bi-shield-lock"></i></div>
+                <h3>ADMIN</h3>
+                <p>System management and resource control</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Manage Facilities
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Create Staff
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> User Management
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> System Overview
+                    </div>
+                </div>
+                <a href="ROLE_ADMIN.html" class="btn-role btn-role-admin"><i class="bi bi-arrow-right"></i> View Details</a>
+            </div>
+
+            <!-- COMPLIANCE OFFICER -->
+            <div class="role-card compliance">
+                <div class="role-icon text-success"><i class="bi bi-clipboard-check"></i></div>
+                <h3>COMPLIANCE OFFICER</h3>
+                <p>Audit compliance and regulatory requirements</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Create Records
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Manage Audits
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> View Audit Logs
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Generate Reports
+                    </div>
+                </div>
+                <a href="ROLE_COMPLIANCE.html" class="btn-role btn-role-compliance"><i class="bi bi-arrow-right"></i> View Details</a>
+            </div>
+
+            <!-- AUTHENTICATION & GUARDS -->
+            <div class="role-card auth">
+                <div class="role-icon text-secondary"><i class="bi bi-lock-fill"></i></div>
+                <h3>AUTHENTICATION & GUARDS</h3>
+                <p>Security, access control, and token management</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> JWT Token Management
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Role-Based Access
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Route Protection
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-check-circle"></i> Error Handling
+                    </div>
+                </div>
+                <a href="AUTHENTICATION_GUARDS.html" class="btn-role btn-role-auth"><i class="bi bi-arrow-right"></i> View Details</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container-main">
+            <p><i class="bi bi-hospital"></i> <strong>CityCare - Healthcare Emergency Management System</strong></p>
+            <p style="margin-top: 10px; opacity: 0.8;">Angular 17 | TypeScript | RxJS | Bootstrap 5</p>
+            <p style="margin-top: 10px; font-size: 0.9rem; opacity: 0.7;">Generated: May 5, 2026</p>
+        </div>
+    </footer>
+</body>
+</html>

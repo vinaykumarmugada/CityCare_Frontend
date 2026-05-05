@@ -37,11 +37,11 @@ export class ComplianceComponent implements OnInit {
   completeTarget = signal<Audit | null>(null);
   findings       = '';
   expandedNotes  = signal<Set<number>>(new Set<number>());
+  expandedAudits = signal<Set<number>>(new Set<number>());
 
-  // Available entities for dropdown
-  facilities     = signal<Facility[]>([]);
-  patients       = signal<Patient[]>([]);
-  emergencies    = signal<Emergency[]>([]);
+  facilities  = signal<Facility[]>([]);
+  patients    = signal<Patient[]>([]);
+  emergencies = signal<Emergency[]>([]);
 
   rForm     = { entityId: 0, type: '', result: '', notes: '' };
   auditForm = { scope: '', date: '', findings: '' };
@@ -66,14 +66,10 @@ export class ComplianceComponent implements OnInit {
   }
 
   onEntityTypeChange() {
-    this.rForm.entityId = 0; // Reset entity ID when type changes
-    if (this.rForm.type === 'FACILITY') {
-      this.loadFacilities();
-    } else if (this.rForm.type === 'PATIENT') {
-      this.loadPatients();
-    } else if (this.rForm.type === 'EMERGENCY') {
-      this.loadEmergencies();
-    }
+    this.rForm.entityId = 0;
+    if (this.rForm.type === 'FACILITY') this.loadFacilities();
+    else if (this.rForm.type === 'PATIENT') this.loadPatients();
+    else if (this.rForm.type === 'EMERGENCY') this.loadEmergencies();
   }
 
   loadFacilities() {
@@ -99,11 +95,7 @@ export class ComplianceComponent implements OnInit {
 
   loadLogs() {
     this.complianceService.getAuditLogs().subscribe({
-      next: r => {
-        if (r.success) {
-          this.logs.set(r.data);
-        }
-      },
+      next: r => { if (r.success) this.logs.set(r.data); },
       error: () => { this.toast.error('Failed to load audit logs.'); }
     });
   }
@@ -116,15 +108,11 @@ export class ComplianceComponent implements OnInit {
     if (this.rForm.notes && this.rForm.notes.length > 350) {
       this.toast.error('Notes must be at most 350 characters.'); return;
     }
-
-    // Check if user is logged in
     const token = this.auth.getToken();
     if (!token) {
       this.toast.error('Session expired. Please login again.');
-      this.auth.logout();
-      return;
+      this.auth.logout(); return;
     }
-
     this.submitting.set(true);
     const payload: any = { entityId, type: this.rForm.type, result: this.rForm.result };
     if (this.rForm.notes) payload['notes'] = this.rForm.notes;
@@ -136,13 +124,8 @@ export class ComplianceComponent implements OnInit {
       },
       error: (err) => {
         this.submitting.set(false);
-        console.error('Create record error:', err);
-        if (err.status === 401) {
-          this.toast.error('Session expired. Please login again.');
-          this.auth.logout();
-        } else {
-          this.toast.error('Failed to create record.');
-        }
+        if (err.status === 401) { this.toast.error('Session expired.'); this.auth.logout(); }
+        else { this.toast.error('Failed to create record.'); }
       }
     });
   }
@@ -186,6 +169,14 @@ export class ComplianceComponent implements OnInit {
 
   toggleNote(id: number) {
     this.expandedNotes.update(s => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
+
+  toggleAudit(id: number) {
+    this.expandedAudits.update(s => {
       const next = new Set(s);
       next.has(id) ? next.delete(id) : next.add(id);
       return next;

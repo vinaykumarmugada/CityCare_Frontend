@@ -2,9 +2,10 @@
 .cc-tab { background:none; border:none; padding:.45rem 1rem; border-radius:8px 8px 0 0; font-size:13px; font-weight:500; color:var(--cc-text-muted); cursor:pointer; }
 .cc-tab.active { color:var(--cc-primary); background:var(--cc-primary-light); }
 .audit-list { display:flex; flex-direction:column; gap:.75rem; }
+.audit-info { flex:1; min-width:0; }
 .audit-item { display:flex; align-items:flex-start; gap:.85rem; background:var(--cc-bg); border:1px solid var(--cc-border); border-radius:10px; padding:.85rem 1rem; }
 .audit-icon { width:38px; height:38px; background:#ede9fe; color:#6d28d9; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
-.audit-findings { font-size:11px; color:var(--cc-text-muted); margin-top:3px; font-style:italic; }
+.audit-findings { font-size:11px; color:var(--cc-text-muted); margin-top:3px; font-style:italic; word-break:break-word; white-space:normal; }
 .btn-xs { font-size:11px; padding:.2rem .55rem; }
 .modal-backdrop-custom { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:1055; display:flex; align-items:center; justify-content:center; padding:1rem; }
 .modal-card { background:#fff; border-radius:16px; width:100%; max-width:460px; box-shadow:var(--cc-shadow-md); overflow:hidden; }

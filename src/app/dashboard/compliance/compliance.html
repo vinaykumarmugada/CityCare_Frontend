@@ -64,7 +64,14 @@
               <div class="audit-info">
                 <div class="fw-medium" style="font-size:13px">{{a.scope || 'Audit'}}</div>
                 <div class="text-muted" style="font-size:12px">Officer: {{a.officerName || 'N/A'}} | Date: {{a.date | date:'MMM d, y'}}</div>
-                @if (a.findings) { <div class="audit-findings">{{a.findings}}</div> }
+                @if (a.findings) {
+                  <div class="audit-findings">
+                    <span>{{expandedAudits().has(a.auditId) ? a.findings : a.findings.substring(0, 60) + (a.findings.length > 60 ? '...' : '')}}</span>
+                    @if (a.findings.length > 60) {
+                      <span class="show-more-btn" (click)="toggleAudit(a.auditId)">{{expandedAudits().has(a.auditId) ? ' Show less' : ' Show more'}}</span>
+                    }
+                  </div>
+                }
               </div>
               <div class="ms-auto d-flex flex-column align-items-end gap-1">
                 <span class="badge" [ngClass]="auditStatusClass(a.status)">{{a.status}}</span>
