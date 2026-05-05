@@ -66,9 +66,9 @@
                 <div class="text-muted" style="font-size:12px">Officer: {{a.officerName || 'N/A'}} | Date: {{a.date | date:'MMM d, y'}}</div>
                 @if (a.findings) {
                   <div class="audit-findings">
-                    <span>{{expandedAudits().has(a.auditId) ? a.findings : a.findings.substring(0, 60) + (a.findings.length > 60 ? '...' : '')}}</span>
+                    <span>{{expandedNotes().has(a.auditId) ? a.findings : a.findings.substring(0, 60) + (a.findings.length > 60 ? '...' : '')}}</span>
                     @if (a.findings.length > 60) {
-                      <span class="show-more-btn" (click)="toggleAudit(a.auditId)">{{expandedAudits().has(a.auditId) ? ' Show less' : ' Show more'}}</span>
+                      <span class="show-more-btn" (click)="toggleNote(a.auditId)">{{expandedNotes().has(a.auditId) ? ' Show less' : ' Show more'}}</span>
                     }
                   </div>
                 }
@@ -201,7 +201,7 @@
         <div class="modal-card-header"><span>Create Audit</span><button class="icon-btn" (click)="showAuditModal.set(false)"><i class="bi bi-x-lg"></i></button></div>
         <div class="modal-card-body">
           <div class="mb-2"><input class="form-control" [(ngModel)]="auditForm.scope" placeholder="Scope (e.g. Fire safety inspection - Ward B)"></div>
-          <div class="mb-2"><input class="form-control" type="date" [(ngModel)]="auditForm.date"></div>
+          <div class="mb-2"><input class="form-control" type="date" [(ngModel)]="auditForm.date" [max]="today"></div>
           <div class="mb-3">
             <textarea class="form-control desc-box" [(ngModel)]="auditForm.findings" placeholder="Initial findings (optional, max 350 chars)" maxlength="350"></textarea>
             <div class="char-hint" [class.text-danger]="auditForm.findings.length > 350">{{auditForm.findings.length}} / 350</div>

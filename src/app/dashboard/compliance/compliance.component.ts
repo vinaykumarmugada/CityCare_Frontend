@@ -43,8 +43,10 @@ export class ComplianceComponent implements OnInit {
   patients    = signal<Patient[]>([]);
   emergencies = signal<Emergency[]>([]);
 
+  today = new Date().toISOString().split('T')[0];
+
   rForm     = { entityId: 0, type: '', result: '', notes: '' };
-  auditForm = { scope: '', date: '', findings: '' };
+  auditForm = { scope: '', date: this.today, findings: '' };
 
   ngOnInit() {
     this.route.queryParams.subscribe(p => {
@@ -141,7 +143,7 @@ export class ComplianceComponent implements OnInit {
     this.complianceService.createAudit(payload).subscribe({
       next: r => {
         this.submitting.set(false);
-        if (r.success) { this.toast.success('Audit created.'); this.showAuditModal.set(false); this.auditForm = { scope:'', date:'', findings:'' }; this.loadAll(); }
+        if (r.success) { this.toast.success('Audit created.'); this.showAuditModal.set(false); this.auditForm = { scope:'', date: this.today, findings:'' }; this.loadAll(); }
         else { this.toast.error(r.message || 'Failed.'); }
       },
       error: (err) => { this.submitting.set(false); this.toast.error(err?.error?.message || 'Failed to create audit.'); }
