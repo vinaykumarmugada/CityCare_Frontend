@@ -201,7 +201,7 @@
         <div class="modal-card-header"><span>Create Audit</span><button class="icon-btn" (click)="showAuditModal.set(false)"><i class="bi bi-x-lg"></i></button></div>
         <div class="modal-card-body">
           <div class="mb-2"><input class="form-control" [(ngModel)]="auditForm.scope" placeholder="Scope (e.g. Fire safety inspection - Ward B)"></div>
-          <div class="mb-2"><input class="form-control" type="date" [(ngModel)]="auditForm.date" [max]="today"></div>
+          <div class="mb-2"><input class="form-control" type="date" [(ngModel)]="auditForm.date" [attr.max]="auditForm.date"></div>
           <div class="mb-3">
             <textarea class="form-control desc-box" [(ngModel)]="auditForm.findings" placeholder="Initial findings (optional, max 350 chars)" maxlength="350"></textarea>
             <div class="char-hint" [class.text-danger]="auditForm.findings.length > 350">{{auditForm.findings.length}} / 350</div>
