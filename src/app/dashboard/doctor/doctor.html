@@ -82,7 +82,7 @@
             <div class="detail-row"><span>Status</span><span class="badge" [ngClass]="statusClass(selectedPatient()!.status)">{{selectedPatient()!.status}}</span></div>
             <div class="detail-row"><span>Ward</span><span>{{selectedPatient()!.ward || '—'}}</span></div>
             <div class="detail-row"><span>Notes</span><span style="font-size:12px">{{selectedPatient()!.notes || '—'}}</span></div>
-            <div class="detail-row"><span>Admitted</span><span>{{selectedPatient()!.admissionDate || selectedPatient()!.createdAt | date:'MMM d, y'}}</span></div>
+            <div class="detail-row"><span>Admitted</span><span>{{(selectedPatient()!.admissionDate || selectedPatient()!.createdAt )| date:'MMM d, y'}}</span></div>
             @if (selectedPatient()!.status === 'DISCHARGED') {
               <div class="detail-row"><span>Discharged</span><span>{{selectedPatient()!.dischargeDate || selectedPatient()!.updatedAt | date:'MMM d, y'}}</span></div>
             }

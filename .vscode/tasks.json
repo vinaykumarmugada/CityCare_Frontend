@@ -1,41 +1,29 @@
 {
-  // For more information, visit: https://go.microsoft.com/fwlink/?LinkId=733558
   "version": "2.0.0",
   "tasks": [
     {
-      "type": "npm",
-      "script": "start",
+      "label": "ng serve",
+      "type": "shell",
+      "command": "ng",
+      "args": ["serve"],
       "isBackground": true,
       "problemMatcher": {
         "owner": "typescript",
-        "pattern": "$tsc",
+        "pattern": {
+          "regexp": "^(.*?):(\\d+):(\\d+) - (error|warning|info) (TS\\d+): (.*)$",
+          "file": 1,
+          "location": 2,
+          "message": 6
+        },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": {
-            "regexp": "Changes detected"
-          },
-          "endsPattern": {
-            "regexp": "bundle generation (complete|failed)"
-          }
+          "beginsPattern": "^.*(Generating browser application bundles|Building|Starting).*$",
+          "endsPattern": "^.*(Compiled successfully|Compiled with warnings|Finished).*$"
         }
-      }
-    },
-    {
-      "type": "npm",
-      "script": "test",
-      "isBackground": true,
-      "problemMatcher": {
-        "owner": "typescript",
-        "pattern": "$tsc",
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": {
-            "regexp": "Changes detected"
-          },
-          "endsPattern": {
-            "regexp": "bundle generation (complete|failed)"
-          }
-        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
       }
     }
   ]

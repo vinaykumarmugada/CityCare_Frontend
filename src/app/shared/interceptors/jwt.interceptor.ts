@@ -19,6 +19,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError(err => {
       if (err.status === 401) {
+        alert("Your login session expired. Please login again.");
         auth.logout();
         router.navigate(['/login']);
       }
